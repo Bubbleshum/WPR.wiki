@@ -1,7 +1,7 @@
 # WPR (Windows Phone Runner)
 
 <p align="center">
-  <img src="Images/banner.png" alt="WPR Banner" width="100%">
+  <img src="Images/Wpr_logo.png" alt="WPR Banner" width="100%">
 </p>
 
 <p align="center">
