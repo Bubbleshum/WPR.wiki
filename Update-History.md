@@ -3,6 +3,53 @@
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
 ### 22/05/2026
+- Compat: Storm in a Teacup tested on this fork — marked Partial. Boots and
+  is playable end-to-end but exhibits major graphics issues during gameplay
+- Compat: Asteroids Deluxe marked Broken on this fork — crashes during the
+  initial screen-state machine transition
+  (`Krome.GameRoom.UI.Screens.InGameScreenData.set_Machine`) before gameplay
+  starts, surfacing as
+  `FileLoadException` wrapping
+  `NotSupportedException: A non-collectible assembly may not reference a
+  collectible assembly`. Root cause: `InGameScreenData` calls
+  `Type.GetType("AsteroidsDeluxe, ...")` to reflect into its own user
+  assembly, which is redirected through
+  `WPR.WindowsCompability.Type2.GetType` at
+  `Src/Core/WPR.WindowsCompability/Type2.cs`. `Type2.GetType` delegates
+  straight to the framework `Type.GetType(string)`, which resolves
+  assemblies via the **default** `AssemblyLoadContext` — but
+  `ApplicationLaunch` loads every user/game assembly into a per-launch
+  **collectible** ALC (`_CurrentUserAlc` in
+  `Src/Core/WPR/ApplicationLaunch.cs`) so launches can unload cleanly. The
+  CLR refuses to bind a non-collectible static reference
+  (`WPR.WindowsCompability`) to a collectible assembly
+  (`AsteroidsDeluxe.dll`) and throws. Likely fix is shim-only: route
+  `Type2.GetType` through the active user ALC — either via the
+  `Type.GetType(string, Func<AssemblyName, Assembly>, …)` overload with a
+  resolver that delegates to `_CurrentUserAlc.LoadFromAssemblyName`, or by
+  splitting the type name and resolving the assembly explicitly. Not yet
+  landed
+- Compat: Guitar Hero 5 Mobile promoted from Legacy → Playable (first-hand
+  verification on this fork)
+- Compat: Final Fantasy 3 demoted from Legacy → Broken — first-hand
+  verification on this fork. Square Enix's NDS → WP7 port ships its own
+  in-process Nitro/G3X-to-XNA renderer inside `syrcusW.dll`, and the NDS
+  background tile loaders (`GXS_LoadBG0Char`, `GXS_LoadBG0Scr`,
+  `GXS_LoadBGPltt`, `GXS_LoadOAM`, `GX_LoadTexPltt`, `GX_SetCapture`, and
+  ~25 siblings) ship as empty-bodied stubs. `Game.Tick` ticks normally,
+  presents happen at 800x480 and no exceptions are thrown, but with the
+  BG palette/char/screen upload path no-op'd the DS background tiles
+  never become XNA textures — maps and menus render as a black backdrop
+  with only the foreground sprite layer and font glyphs visible
+  (~3-4 draw calls/frame). Not fixable shim-side: WPR's existing patcher
+  entries and FNA shims are sufficient, the bug is inside the game's
+  own port code. Would require binary-patching `syrcusW.dll` to
+  translate NDS BG palette/char/screen memory layout into XNA texture
+  data — multi-day RE job, not a shim addition
+- Compat: The Sims Medieval promoted from Legacy → Playable (first-hand
+  verification on this fork)
+- Compat: Angry Birds promoted from Legacy Broken → Playable (first-hand
+  verification on this fork)
 - Compat: Max and the Magic Marker promoted from Legacy → Playable
   (end-to-end after the three fixes below)
 - Compat: Pac-Man promoted from Legacy → Playable (first-hand verification
