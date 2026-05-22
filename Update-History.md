@@ -3,6 +3,91 @@
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
 ### 22/05/2026
+- Compat: Max and the Magic Marker promoted from Legacy → Playable
+  (end-to-end after the three fixes below)
+- Compat: Pac-Man promoted from Legacy → Playable (first-hand verification
+  on this fork)
+- Fix: Max and the Magic Marker crashed on window close with an
+  `AccessViolationException` originating in `FNA3D_AddDisposeTexture` from
+  `~Texture()`. Root cause: the `Texture` finalizer ran after
+  `GraphicsDevice.Dispose` had already destroyed the FNA3D device, so the
+  native dispose call dereferenced freed device state. Fix: guard the
+  native dispose call in `Src/ThirdParty/fna/src/Graphics/Texture.cs` on
+  `!GraphicsDevice.IsDisposed`. Shim-only — no reinstall
+- Fix: Real touchscreen input never registered in Max and the Magic Marker
+  (and any other XNA game polling SDL touch). Root cause: SDL2's touch
+  device IDs are 64-bit (`SDL_TouchID`), but
+  `TouchPanel.LastActiveTouchId` was declared `int`, so the value was
+  truncated as it round-tripped through `TouchPanel` and the polling path
+  called `SDL_GetNumTouchFingers(bogusId)` — which always returned 0.
+  Widened the field to `long` in
+  `Src/ThirdParty/fna/src/Input/Touch/TouchPanel.cs` and dropped the
+  `(int)` casts in `Src/ThirdParty/fna/src/FNAPlatform/SDL2_FNAPlatform.cs`.
+  Shim-only — no reinstall
+- Fix: Single-finger drawing in Max and the Magic Marker refused to start a
+  stroke — one real finger was being reported as two simultaneous touches.
+  Root cause: SDL synthesises mouse events from touch events by default
+  (`SDL_HINT_TOUCH_MOUSE_EVENTS = 1`); we already filtered the synthetic
+  events in our event pump, but the mouse-as-touch poll still read the
+  polluted `SDL_GetMouseState`, writing a phantom finger into slot 7
+  alongside the real one. Max's drawing logic treats a 2-touch frame as a
+  multi-finger gesture and refuses to start a stroke. Fix: set
+  `SDL_HINT_TOUCH_MOUSE_EVENTS = "0"` in the Windows init block of
+  `Src/ThirdParty/fna/src/FNAPlatform/SDL2_FNAPlatform.cs` so SDL stops
+  synthesising mouse events from touch entirely. Shim-only — no reinstall
+- Compat: Z0MB1ES (on teh ph0ne) confirmed Playable
+- Compat: I Dig It promoted from Broken → Playable (end-to-end after the two
+  fixes below)
+- Fix: I Dig It crashed at frame 1 of `IDigItApp.Update` with
+  `FileLoadException(0x80131515)` wrapping `NotSupportedException:
+  A non-collectible assembly may not reference a collectible assembly` on its
+  first reference to its bundled `Chipmunk.dll` physics wrapper. Root cause:
+  the `AssemblyLoadContext.Default.Resolving` handler in `ApplicationLaunch`
+  loaded *every* sibling DLL it found in the install dir into the **collectible**
+  user ALC and handed the resulting assembly back to its Default-ALC requestor.
+  The CLR then refused to bind a non-collectible static reference to that
+  collectible assembly, so the JIT failed at the IDigItApp.Update call site.
+  Fix: split the handler's two cases — the main game DLL still routes into
+  the user ALC (FNA's `ContentTypeReaderManager.Type.GetType` legitimately
+  needs the collectible type back, and loading it into Default would re-trigger
+  the launch-1-statics contamination bug guarded by the existing comment), but
+  sibling DLLs now load into the Default ALC so non-collectible static refs
+  bind cleanly. Trade-off: those siblings persist across launches; for
+  self-contained native-wrapper libs like Chipmunk that's harmless. Added a
+  `_CurrentMainAssemblyName` field to drive the discrimination. Shim-only —
+  no reinstall
+- Fix: After clearing the Chipmunk crash, I Dig It got past the splash but
+  still wedged just before the menu rendered, this time with
+  `MissingMethodException: LeaderboardReader.get_TotalLeaderboardSize()`.
+  Our shim had `TotalLeaderboardSize` declared as a method; XNA exposes it
+  as an `int` property. Adding only that surfaced the next missing member
+  (`get_PageStart`), so the full property surface (`CanPageDown`, `CanPageUp`,
+  `IsDisposed`, `IsSynchronizedWithLiveServer`, `Leaderboard`, `PageSize`,
+  `PageStart`, `TotalLeaderboardSize`) plus `EndPageDown`/`EndPageUp`/`EndRead`
+  + `PageDown`/`PageUp` + `IDisposable.Dispose` was filled in in one pass.
+  All stubs report "no leaderboard available" (false / 0 / empty / fresh
+  reader), so the game treats the leaderboard screen as empty rather than
+  crashing — appropriate given there's no live Xbox LIVE backend.
+  Shim-only — no reinstall
+- Compat: Castlevania Puzzle promoted from Partial → Playable (story / arcade
+  mode now start; previously tapping a save slot silently no-op'd)
+- Fix: Castlevania Puzzle's save-slot screen rendered correctly but tapping a
+  slot to start the game did nothing. The slot tap fires
+  `DashResourceProvider.getLocalizedBinary`, which uses the standard WP7
+  localization-fallback idiom
+  `try { OpenStream("dat\\data\\items.en-GB") } catch { OpenStream("dat\\data\\items") }`.
+  Our FNA `TitleContainer.OpenStream` was catching `FileNotFoundException` (and
+  every other exception), logging it to `[wpr-ex]`, and **returning `null`**
+  instead of rethrowing. The game's `catch` therefore never fired, the
+  fallback to the unsuffixed file never ran, and the subsequent
+  `new BinaryReader(null)` threw `ArgumentNullException` inside `Game.Update`
+  — which `Game.Tick` swallows. The save-slot UI stayed visible, so the user
+  perceived the "Start Game" button as missing. Fix: rethrow at the end of
+  both catch blocks in `TitleContainer.OpenStream` after the
+  `Content/Scenes/` fallback has been given a chance to run. `[wpr-ex]`
+  diagnostics still log on the way out. Likely had silent secondary effects
+  in any other game using the same localization-fallback pattern.
+  Shim-only — no reinstall
 - Compat: Assassin's Creed: Altaïr's Chronicles promoted from Partial →
   Playable (end-to-end after `SignedInGamer.SignedIn` deferred-invoke fix
   below)
