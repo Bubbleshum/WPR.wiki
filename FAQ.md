@@ -2,21 +2,29 @@
 
 ---
 
-# General
-
 ## What is WPR?
 
-WPR (Windows Phone Runner) is an experimental compatibility layer and runtime environment designed to run Windows Phone XNA games on modern platforms such as Windows and Android.
+WPR (Windows Phone Runner) is a runtime compatibility layer that re-hosts
+Windows Phone 7/8 XNA games — and a growing subset of Silverlight titles —
+on modern Windows desktop and (eventually) Android. It takes an
+unmodified `.xap` package, IL-rewrites the game's assemblies at install
+time to redirect WP / Silverlight / XNA API calls to in-tree shims, then
+runs the game on FNA (XNA reimplementation) or an Avalonia-based
+Silverlight runtime.
 
-The project focuses primarily on preserving Windows Phone gaming history and improving compatibility over time.
+This wiki covers the .NET 8 + Avalonia 11.3.9 fork at
+<https://github.com/Bubbleshum/WPR>.
 
 ---
 
 ## Is WPR an emulator?
 
-Not exactly.
+No. WPR doesn't emulate ARM, the OS kernel, or the Windows Phone hardware.
+It runs the game's **original .NET assemblies** on modern .NET, with the
+WP/XNA APIs reimplemented as shims. Think of it as a compatibility layer
+in the style of Wine for .NET-targeted WP games, not Bochs / QEMU.
 
-WPR is closer to a runtime compatibility layer than a traditional hardware emulator. It reimplements and translates portions of the Windows Phone XNA environment for modern platforms.
+See [Architecture](Architecture) for the pipeline detail.
 
 ---
 
@@ -24,270 +32,181 @@ WPR is closer to a runtime compatibility layer than a traditional hardware emula
 
 | Platform | Status |
 |---|---|
-| Windows | ✅ In Development |
-| Android | ✅ In Development |
-| Linux | ⚠️ Experimental |
-| macOS | ❌ Not Planned |
+| Windows 10 (1809+) / 11 | Active development — primary target |
+| Android | Experimental; currently launches to a white screen on this fork |
+| Linux | Untested (FNA / SDL2 / FFmpeg backend nominally supports it) |
+| macOS | Not planned |
+
+See [Windows Setup](Windows-Setup) and [Android Setup](Android-Setup).
 
 ---
 
 ## What types of games are supported?
 
-WPR currently focuses mainly on:
-- Windows Phone XNA games
-- XAP-based titles
+WPR's main path is **XNA `.xap` packages** for Windows Phone 7. Silverlight
+support is **experimental** — a subset of controls + the Panorama / Pivot
+state machine has been written in-tree; many titles still hit unimplemented
+controls (`LongListSelector`, `WrapPanel`, `PhoneTextBox`, etc.).
 
-Support for Silverlight and native WinRT applications is currently limited or unsupported.
-
----
-
-# Compatibility
-
-## Why does my game not boot?
-
-Common reasons include:
-- Missing API implementations
-- Unsupported runtime features
-- Graphics backend issues
-- Unsupported Silverlight functionality
-- Game-specific assumptions about Windows Phone hardware
-
-Check the [Compatibility List](Compatibility-List) for current status information.
+Native WinRT applications (C++/CX) are **out of scope** — they ship as native
+PE binaries, not .NET assemblies, so the IL-rewrite approach doesn't apply.
 
 ---
 
-## Why is performance different between games?
+## Does WPR require Vulkan?
 
-Performance depends on many factors:
-- Graphics complexity
-- API usage
-- Device hardware
-- Driver support
-- Vulkan compatibility
-- Current WPR implementation state
-
-Because WPR is still in alpha, optimisation is ongoing.
+No. WPR's graphics backend is **FNA3D**, which picks Direct3D 11 on Windows
+by default. The native deps (`FNA3D.dll`, `SDL2.dll`, `FAudio.dll`,
+`FNWP72.dll`, `ffmpeg.exe`) ship next to the executable — there's no system
+Vulkan or DirectX prerequisite.
 
 ---
 
-## Why are graphics broken in some games?
+## Why does my game fail to boot?
 
-Some rendering features are still incomplete.
+Common patterns:
 
-Common issues include:
-- Incorrect shaders
-- Render target problems
-- Blend state issues
-- SpriteBatch edge cases
-- Unsupported graphics effects
+- **Missing API shim** — `MissingMethodException` on a method that's
+  referenced by the game but isn't in our `Microsoft.*` / `System.*`
+  shims yet.
+- **Patcher table miss** — type references in the game's IL that we don't
+  redirect to a shim. The IL is rewritten at install time, so adding a
+  redirect needs a **reinstall** of the affected game (see
+  [Architecture](Architecture)).
+- **Silverlight control gap** — the title uses a Silverlight 4 / WP toolkit
+  control that's not in `WPR.SilverlightCompability` yet.
+- **Game-specific assumption about WP7 hardware** — accelerometer
+  orientation, memory budget, gamer services, etc.
 
----
-
-## Why is audio missing or distorted?
-
-Audio support is still being improved.
-
-Some games rely on:
-- XACT
-- custom audio engines
-- timing-sensitive playback
-
-These systems are still under active development.
+The first `[wpr-ex]` line in `%LocalAppData%\WPR\Apps\<ProductId>\wpr_game_debug.log`
+will point at the proximate cause. See [Troubleshooting](Troubleshooting).
 
 ---
 
-# Android
+## Where are the logs?
 
-## Does WPR support Android?
+| Channel | Path | When |
+|---|---|---|
+| Host log | UI console / standard `Trace` listener | Always |
+| Per-game debug log | `%LocalAppData%\WPR\Apps\<ProductId>\wpr_game_debug.log` | Debug builds only |
 
-Yes.
-
-Android support is currently in active development.
-
-Compatibility and performance may vary heavily between devices.
-
----
-
-## Does WPR require Vulkan on Android?
-
-Some rendering paths currently rely on Vulkan support.
-
-Devices with poor Vulkan drivers may experience:
-- crashes
-- rendering corruption
-- startup failures
+The per-game log is gated by the `WprDebugTrace` wrapper — Release builds
+elide it entirely. Use Debug builds for compat work.
 
 ---
 
-## Which Android devices work best?
+## Why are achievements showing 0?
 
-Generally:
-- newer devices
-- Snapdragon-based devices
-- devices with strong Vulkan support
+Two paths populate the per-game achievements DB at install time:
 
-tend to work better.
+1. **`XnaAchievementCodeExtractor`** — scans the game's install folder for
+   known patterns (hardcoded catalogue keyed by ProductId, XNA XML
+   `socialnetworks.xml.xnb`, IL `ldstr` near `AwardAchievement*`, or
+   `Content/Achievements/*.xnb` filenames).
+2. **TrueAchievements scrape** — best-effort backfill for descriptions and
+   icons.
 
----
+If your install log shows `XnaAchievementCodeExtractor: 0 achievement(s)`,
+all four extractor sources missed for that game. For titles that stash
+keys in an inline static array (like PvZ's `Sexy.Achievements.ACHIEVEMENT_KEYS`),
+add an entry to `KnownProductCatalogues` in `XnaAchievementCodeExtractor.cs`.
 
-# Windows
-
-## Does WPR work on Windows 11?
-
-Yes.
-
-WPR is primarily developed and tested on modern Windows systems.
-
----
-
-## Does WPR require a dedicated GPU?
-
-Not necessarily, but a dedicated GPU is strongly recommended for best compatibility and performance.
-
-Integrated GPUs may still work for simpler titles.
+The runtime log line `[wpr-trace] BeginGetAchievements: N rows for <ProductId>`
+confirms what made it into the DB.
 
 ---
 
-# Games
+## Why does sound work / not work?
 
-## Where do I get games?
+| Audio path | Status |
+|---|---|
+| `MediaPlayer` (background songs) | Working — `Game.Tick` auto-pumps `FrameworkDispatcher.Update()` |
+| Sound effects via SoundEffect/SoundEffectInstance | Working via FAudio |
+| XACT (sound banks / wave banks) | Partial — works for some titles, missing features in others |
 
-WPR does not provide games.
-
-Users must legally obtain and own any games they use with WPR.
-
----
-
-## Are encrypted XAPs supported?
-
-Support depends on the title and how it was packaged.
-
-Some titles may require additional work or compatibility fixes.
-
----
-
-## Are Xbox Live features supported?
-
-Currently:
-- partial GamerServices functionality exists
-- achievement support is experimental
-- online services are unsupported
-
----
-
-# Development
-
-## Is WPR open source?
-
-Yes.
-
-The source code is available on GitHub.
-
----
-
-## Can I contribute?
-
-Absolutely.
-
-Contributions are welcome for:
-- compatibility testing
-- bug fixing
-- graphics work
-- Android improvements
-- documentation
-- API implementations
-
-See: [Contributing](Contributing)
-
----
-
-## Why was WPR rewritten for .NET 8 and Avalonia?
-
-The migration helps modernise the project by improving:
-- cross-platform support
-- maintainability
-- tooling
-- future scalability
+If a song never plays past the splash, you're probably on a build older
+than 21/05/2026 — the `FrameworkDispatcher` pump fix landed then.
 
 ---
 
 ## Is Silverlight supported?
 
-Silverlight support is currently experimental and incomplete.
-
-Many Silverlight APIs and controls still require implementation.
-
----
-
-# Troubleshooting
-
-## The application crashes immediately
-
-Possible causes include:
-- missing dependencies
-- unsupported GPU drivers
-- Vulkan issues
-- invalid game package
-- unsupported APIs
-
-See: [Troubleshooting](Troubleshooting)
+Experimental. The in-tree `WPR.SilverlightCompability` is a from-scratch
+reimplementation of Silverlight 4 / Windows Phone XAML on top of Avalonia.
+A small set of controls and the Panorama / Pivot parallax state machine
+have been written. Boots a handful of XAPs; the rest hit unimplemented
+controls. See the [Compatibility List](Compatibility-List).
 
 ---
 
-## My game freezes during gameplay
+## Are Xbox Live features supported?
 
-This can happen due to:
-- unimplemented APIs
-- threading issues
-- rendering problems
-- content loading bugs
-
-Please report reproducible freezes through GitHub Issues.
-
----
-
-## Where are logs stored?
-
-Log locations may vary depending on platform and build configuration.
-
-Detailed logging support is still evolving during alpha development.
+| Feature | Status |
+|---|---|
+| Gamer profile (single signed-in gamer) | Implemented enough to satisfy `SignedInGamer` / `Gamer.SignedInGamers[0]` |
+| Achievement read/award (local) | Implemented — backed by SQLite |
+| Achievement metadata scrape | Best-effort via TrueAchievements |
+| Online multiplayer / friends / messaging | Not implemented; not planned |
+| Leaderboards | Partial — `LeaderboardReader.get_TotalLeaderboardSize` is a notable missing method that breaks Dig It |
 
 ---
 
-# Future
+## Where do I get games?
 
-## Will WPR support all Windows Phone games?
-
-Probably not all games.
-
-However, the goal is to support as many XNA titles as realistically possible.
+WPR does not include or distribute any commercial Windows Phone games.
+Users are responsible for legally owning any `.xap` they import.
 
 ---
 
-## Will native Windows Phone apps be supported?
+## Are encrypted XAPs supported?
 
-Modern native WinRT applications are currently outside the main scope of WPR.
-
----
-
-## Is online multiplayer planned?
-
-There are currently no plans for Xbox Live or official online service emulation.
+Depends on the title. Some `.xap`s shipped through the Marketplace are
+signed but not encrypted, and our installer handles them. Others used
+additional DRM that's outside the scope of this project.
 
 ---
 
-# Legal
+## Is WPR open source?
+
+Yes — MIT-style permissive licence (see `LICENSE` in the repo).
+
+---
+
+## Can I contribute?
+
+Yes. Compat reports, bug reports with logs, missing-shim patches, and
+documentation improvements are all welcome. See [Contributing](Contributing).
+
+---
+
+## Why was WPR rewritten for .NET 8 / Avalonia?
+
+The upstream WPR targeted older .NET + Avalonia 0.9/0.10. The .NET 8 +
+Avalonia 11.3.9 port modernises the runtime, gives us better tooling
+(notably the modern Mono.Cecil), and unblocks the Android target rebuild.
+See the [Update History](Update-History) for the migration details.
+
+---
 
 ## Is WPR affiliated with Microsoft?
 
-No.
-
-WPR is an independent open-source preservation project and is not affiliated with Microsoft, Xbox, or Windows Phone.
+No. Independent preservation project, not affiliated with Microsoft, Xbox,
+or Windows Phone.
 
 ---
 
 ## Is using WPR legal?
 
-WPR itself is legal open-source software.
+WPR itself is open-source software. Whether it's legal *for you* to import
+a particular `.xap` depends on whether you own a licence to that game and
+on your jurisdiction. WPR doesn't help with either side of that question.
 
-Users are responsible for ensuring they legally own any games they use with WPR.
+---
+
+## Related pages
+
+- [Architecture](Architecture)
+- [Building WPR](Building-WPR)
+- [Compatibility List](Compatibility-List)
+- [Update History](Update-History)
+- [Troubleshooting](Troubleshooting)

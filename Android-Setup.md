@@ -1,253 +1,128 @@
 # Android Setup
 
 > [!WARNING]
-> Android support in WPR is currently experimental.
+> **The Android target currently launches to a white screen** on this fork
+> (see "Known limitations" in the [README](https://github.com/Bubbleshum/WPR)).
+> The project builds and installs, but the Avalonia UI doesn't yet render
+> on Android. Treat the Android path as build-only until that's resolved.
 >
-> Compatibility, performance, and stability may vary heavily between devices.
+> Active desktop development is on `net8.0-windows10.0.17763.0`. If you
+> want a working WPR right now, see [Windows Setup](Windows-Setup).
 
 ---
 
-# Requirements
+## What works today
 
-Before running WPR on Android, ensure your device meets the following requirements.
+- Project builds for `net8.0-android` (when the workload version lines up).
+- APK installs on ARM64 devices.
+- SDL2 + FFmpeg native bindings ship via Java bindings projects.
+
+## What doesn't
+
+- The main Avalonia UI shows a white screen on first launch — no library,
+  no Add button, no game list.
+- Game launch path past the UI is untested on Android.
+
+The white-screen issue is tracked in the project README under
+"Known limitations & TODO".
+
+---
+
+## Requirements (for building)
 
 | Requirement | Notes |
 |---|---|
-| Android Device | Required |
-| Vulkan Support | Recommended |
-| Android 10+ | Recommended |
-| ARM64 Device | Recommended |
+| Android device | ARM64 recommended |
+| Android 10+ | Min SDK is set higher than upstream WPR |
+| .NET 8 SDK | Same as desktop |
+| Android workload | See SDK version notes below — version matters |
+| Android SDK platform 35 or 36 installed | `net8.0-android` resolves to `TargetPlatformVersion=36.0` on the system SDK |
+| ADB or sideload-friendly device | For installing the APK |
 
 ---
 
-# Recommended Devices
+## SDK version pitfalls
 
-WPR generally works best on:
-- newer Android devices
-- Snapdragon-based devices
-- devices with strong Vulkan driver support
+This is the part that trips people up. From the project's own dev notes:
 
-Older devices may experience:
-- crashes
-- graphical corruption
-- poor performance
+| Component | What it provides |
+|---|---|
+| System .NET SDK (`C:\Program Files\dotnet`) | .NET 10.0.203 + Android workload 36.1.43 / 10.0.100 — **no .NET 8 manifest** |
+| User-local SDK (`%USERPROFILE%\.dotnet`, if installed) | .NET 8.0.420 + Android workload 34.0.154 — **not visible to Rider** |
+| Android SDK platforms installed | `android-35`, `android-36` — **no `android-34`** |
 
----
+Consequences:
 
-# Getting WPR
+- Every `net8.0-android*` TFM resolves to `TargetPlatformVersion=21.0` on
+  the system SDK (the workload has no net8 manifest, falls back to 21).
+- `SupportedOSPlatformVersion` higher than `21.0` triggers `NETSDK1135`.
+- Setting `<TargetPlatformVersion>` in the csproj does **not** override the
+  workload fallback.
+- Don't pin Rider to your user-local SDK via `global.json` — Rider's MSBuild
+  uses the system SDK, and a `global.json` pointing elsewhere fails with
+  `NETSDK1141`.
 
-WPR currently does not provide official releases.
-
-You will need to:
-- build the Android APK yourself
-- or use a development build
-
-See:
-- [Building WPR](Building-WPR)
-
----
-
-# Installing WPR
-
-After building the APK:
-
-1. Transfer the APK to your Android device
-2. Open the APK
-3. Allow installation from unknown sources if prompted
-4. Install WPR
+If you want to *actually* build the Android leg right now, either get the
+SDK / workload triple to match what your csproj asks for, or build only
+the desktop target with `-f net8.0-windows10.0.17763.0`.
 
 ---
 
-# First Launch
+## Building the Android APK
 
-On first launch:
-- WPR may request storage permissions
-- shader caches may be generated
-- startup may take longer than expected
+If your workload + SDK setup is consistent:
 
-This is normal.
+```bash
+dotnet build Src/UI/WPR.UI.Android/WPR.UI.Android.csproj -c Debug
+```
 
----
+Output APK lands at:
 
-# Importing Games
+```
+Src/UI/WPR.UI.Android/bin/Debug/net8.0-android/
+```
 
-To use a game with WPR:
-
-1. Launch WPR
-2. Import a supported XAP package
-3. Wait for processing/import
-4. Launch the game
-
----
-
-# Supported Game Types
-
-Current primary focus:
-- Windows Phone XNA titles
-
-Limited / experimental:
-- Silverlight titles
-
-Unsupported:
-- Native WinRT applications
+For the full solution, see [Building WPR](Building-WPR) — the
+`-f net8.0-windows10.0.17763.0` flag deliberately *skips* the Android leg
+when you don't need it, which is the common case while desktop work is
+under way.
 
 ---
 
-# Touch Controls
+## Installing
 
-Android primarily uses touchscreen controls.
+```bash
+adb install path/to/com.bubbleshum.WPR.UI.Android.apk
+```
 
-Most Windows Phone games were designed around touch input, making Android a good fit for many titles.
-
----
-
-# Accelerometer Support
-
-Some games use device tilt controls.
-
-Accelerometer support is currently experimental and behaviour may vary between devices.
+Or transfer to device + open via file manager. Grant storage permissions
+on first launch if prompted.
 
 ---
 
-# Controller Support
+## Reporting Android issues
 
-Controller support is currently incomplete.
+Because Android is currently broken at the UI layer, the most useful kind
+of report right now is **anything diagnostic about the white screen** —
+`logcat` from launch through the white screen, with the WPR tag filter:
 
-Some experimental gamepad functionality may exist internally, but proper controller support is not yet implemented.
+```bash
+adb logcat -s "WPR:V" "AndroidRuntime:V" "DOTNET:V"
+```
 
----
+Open an issue at <https://github.com/Bubbleshum/WPR/issues> with:
 
-# Vulkan Support
-
-WPR currently relies heavily on Vulkan rendering support.
-
-Devices with poor Vulkan drivers may experience:
-- startup crashes
-- black screens
-- missing textures
-- rendering corruption
-
----
-
-# Storage Permissions
-
-Some Android versions may require:
-- media permissions
-- file access permissions
-
-Without these permissions, importing games may fail.
+- Device model and Android version
+- WPR commit hash you built from
+- The logcat trace
+- Screenshot if anything other than a white screen appears
 
 ---
 
-# Common Problems
+## Related pages
 
-# APK Will Not Install
-
-Possible causes:
-- unsupported Android version
-- incompatible architecture
-- corrupted APK
-
-Try:
-- rebuilding the APK
-- updating Android
-- enabling installation from unknown sources
-
----
-
-# Black Screen
-
-Possible causes:
-- Vulkan issues
-- unsupported rendering features
-- incomplete compatibility
-
----
-
-# Game Crashes On Launch
-
-Try:
-1. Updating to the latest WPR version
-2. Reinstalling the game
-3. Checking the Compatibility List
-4. Testing another title
-
-See:
-- [Troubleshooting](Troubleshooting)
-
----
-
-# Poor Performance
-
-Performance may vary depending on:
-- GPU driver quality
-- thermal throttling
-- Vulkan support
-- device hardware
-- current WPR implementation state
-
-Optimisation is still ongoing.
-
----
-
-# Device Overheating
-
-Some games may heavily stress the GPU.
-
-If overheating occurs:
-- reduce background apps
-- allow the device to cool
-- avoid charging while playing
-- test lighter titles
-
----
-
-# Updating WPR
-
-To update:
-1. Build the latest APK
-2. Install over the existing version
-3. Re-test games if needed
-
----
-
-# Known Limitations
-
-Current Android limitations may include:
-- incomplete compatibility
-- graphics issues
-- missing APIs
-- broken audio in some titles
-- incomplete controller support
-- unstable accelerometer behaviour
-
----
-
-# Reporting Problems
-
-Before opening an issue:
-1. Test the latest version
-2. Reinstall the game
-3. Check existing issues
-4. Verify the game status in the Compatibility List
-
-If the issue still exists:
-- open a GitHub issue
-- include device information
-- include logs if available
-- include screenshots if useful
-
----
-
-# Useful Pages
-
-- [Compatibility List](Compatibility-List)
-- [Controls](Controls)
-- [Troubleshooting](Troubleshooting)
-- [Building WPR](Building-WPR)
-
----
-
-# Thank You
-
-Thank you for helping test and preserve Windows Phone gaming ❤️
+- [Building WPR](Building-WPR) — full build instructions, CLI flags, SDK
+  pitfalls.
+- [Windows Setup](Windows-Setup) — what works today.
+- [Architecture](Architecture) — how the pipeline is structured (same
+  pipeline runs on Android, modulo the UI bug).

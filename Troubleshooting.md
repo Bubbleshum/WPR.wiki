@@ -1,203 +1,188 @@
 # Troubleshooting
 
-> [!WARNING]
-> WPR is currently in early alpha development.
->
-> Many games are still partially supported, unstable, or completely unsupported.
+When a game misbehaves under WPR, the per-game debug log is almost always
+the fastest path to a diagnosis. This page covers where it lives, what to
+look for in it, and the common failure patterns.
 
 ---
 
-# Before Reporting A Problem
+## The per-game debug log
 
-Please try the following first:
+Every game launched via a `Debug` build writes a per-game trace to:
 
-## 1. Update To The Latest Version
+```
+%LocalAppData%\WPR\Apps\<ProductId>\wpr_game_debug.log
+```
 
-WPR changes rapidly during development.
+Replace `<ProductId>` with the GUID-shaped folder name for the game in
+question. (`ApplicationLaunch` mirrors `Trace` and `Debug` output into
+this file via the `WprDebugTrace` wrapper.)
 
-An issue you experience may already have been fixed in newer commits.
+Release builds skip this trace entirely — no log file, no per-frame cost.
+If you're investigating a bug, use a Debug build.
 
-Always test using the latest version before reporting problems.
+### What the prefixes mean
 
----
-
-## 2. Reinstall The Game
-
-Some issues can be caused by:
-- incomplete imports
-- corrupted game data
-- outdated cached files
-- old save/configuration data
-
-Try:
-1. Removing the game from WPR
-2. Re-importing the XAP
-3. Launching the game again
-
----
-
-## 3. Check The Compatibility List
-
-Some games are:
-- unsupported
-- partially working
-- known to crash
-- missing required functionality
-
-Before opening an issue, check:
-- [Compatibility List](Compatibility-List)
-
----
-
-# Games Not Loading
-
-If a game:
-- crashes immediately
-- hangs on a black screen
-- never reaches gameplay
-- freezes during startup
-
-this may simply mean the title is not currently supported yet.
-
-WPR is still in active development and compatibility is incomplete.
-
----
-
-# Opening A Ticket
-
-If the issue still happens:
-
-## First Check Existing Issues
-
-Please search GitHub Issues first to avoid duplicates.
-
-👉 [GitHub Issues](https://github.com/Bubbleshum/WPR/issues)
-
----
-
-## If No Issue Exists
-
-Open a new issue and include:
-
-| Information | Example |
+| Prefix | Meaning |
 |---|---|
-| Game Name | Hydro Thunder GO |
-| Platform | Windows / Android |
-| Device | Galaxy S24 Ultra |
-| Commit Hash | abc123 |
-| Issue | Black screen after intro |
-| Logs | Attached if available |
+| `[wpr-trace]` | Informational milestone — Game.Update tick #N, Game.Draw tick #N done, etc. |
+| `[wpr-ex]` | Swallowed exception. Look here first. |
+| `[wpr-heartbeat]` | Periodic FFWD loading-state heartbeat (Tentacles-style games) |
+| `[wpr-content]` | ContentManager.Load failure detail |
+| `[wpr-resolve-user]` / `[wpr-resolve-default]` | Assembly-resolver probe / failure |
+
+The first `[wpr-ex]` is usually the proximate cause; subsequent ones are
+often cascade failures from the same broken state. Read the **stack
+trace** under each `[wpr-ex]`, not just the message — the message alone
+often understates the problem.
 
 ---
 
-# Common Known Problems
+## Common failure patterns
 
-## Black Screen
+### Black screen forever
 
-Possible causes:
-- unsupported rendering features
-- incomplete graphics implementation
-- failed content loading
+The game's `Draw` is throwing, and the SpriteBatch is left in a wedged
+state so every subsequent `Begin()` re-throws. This used to be terminal;
+since 22/05/2026 the FNA shim's `SpriteBatch.Begin` / `End` are tolerant
+of out-of-order calls (soft-reset + start fresh).
 
----
+If a black screen persists *now*, the problem is upstream of the recovery:
+something further out (achievement seeding, content loading, the game's
+own state machine) is throwing every frame. The first `[wpr-ex]` in the
+log will name the offending method.
 
-## Crashes During Gameplay
+### Black screen then flicker after a fix
 
-Possible causes:
-- missing API implementations
-- unsupported engine behaviour
-- timing issues
-- audio or graphics bugs
+The recovery is working but the underlying NRE still fires every frame.
+You'll see `[wpr-trace] SpriteBatch.Begin #N: double-Begin tolerated` or
+`SpriteBatch.End #N: stray End tolerated` log lines. Look upstream for an
+`NullReferenceException` that's recurring.
 
----
+### `MissingMethodException`
 
-## Missing Audio
+`MissingMethodException: <FullyQualifiedName>` means the game's IL
+references a method our shim doesn't implement. The shim project's source
+tree mirrors upstream namespaces; the type's file lives at
+`Src/Core/.../<Type>.cs`. Add the missing member.
 
-Audio support is still incomplete for some titles.
+### `InvalidOperationException: Sequence contains no elements`
 
----
+Almost always `Enumerable.First()` / `Single()` on an empty collection
+inside the game's own code. Look at what the game expects to find — often
+it's a content manifest, a resource bundle, or a gamer-profile entry that
+we haven't populated yet.
 
-## Broken Menus Or UI
+### `NullReferenceException` deep inside the game
 
-Often caused by:
-- incomplete Silverlight support
-- unsupported UI controls
-- rendering issues
+The game expected a piece of WP7 state we haven't faked. The stack trace
+to the first non-game frame is the boundary — figure out what our shim
+returns to the game from there, and what the game expected instead.
 
----
+Example pattern: `Lawn.AchievementsWidget.Draw` NRE'd inside
+`Sexy.Achievements.GetAchievementItem` because the install-time
+achievement seed wrote 0 rows (the extractor's three sources all missed
+PvZ's inline `ACHIEVEMENT_KEYS[]` array). Source D in
+`XnaAchievementCodeExtractor` was added to handle ProductId-specific
+hardcoded catalogues.
 
-## Poor Performance
+### Game closes immediately
 
-Performance may vary heavily depending on:
-- hardware
-- Vulkan support
-- graphics drivers
-- game complexity
+`[wpr-ex] Game.Run threw:` is the visible symptom. Possible upstream
+causes:
 
-Optimisation is still ongoing.
+- Assembly resolution failure during the FNA / Game ctor — look at
+  `[wpr-resolve-user]` / `[wpr-resolve-default]` lines.
+- `Activator.CreateInstance` on an XNA game class that does something
+  weird in its ctor (Acedia: Indie Horror does this).
 
----
+### Game stuck on loading screen
 
-# Android-Specific Problems
-
-## APK Will Not Install
-
-Check:
-- Android version support
-- unknown sources enabled
-- APK architecture compatibility
-
----
-
-## Vulkan Errors
-
-Some devices have incomplete Vulkan driver support.
-
-Possible symptoms:
-- startup crashes
-- missing textures
-- graphical corruption
+For FFWD-based games (Tentacles, etc.) the `[wpr-heartbeat]` line shows
+exactly which gate the loader is waiting on. Reflects
+`PressPlay.FFWD.Application` and the active screen stack every ~2 s.
 
 ---
 
-# Silverlight Games
+## Diagnosing a specific symptom
 
-Silverlight support is currently experimental.
+### "I added a shim type but the game still NREs"
 
-Many Silverlight-based titles are:
-- incomplete
-- unstable
-- unsupported
+Did you also add a `Patches` entry in `ApplicationPatcher.cs`? **Yes →
+did you reinstall the game?** The IL was rewritten at install time;
+patcher table changes don't apply retroactively. Verify by checking
+whether `<game>.dll.original`'s sibling `<game>.dll` is newer than the
+patcher change — if not, the install pipeline didn't re-run.
+
+See the reinstall-vs-rebuild rule in [Architecture](Architecture).
+
+### "I changed shim code but nothing happened"
+
+The shim DLL is referenced by the patched game DLL by name — no rebuild
+of the game install is needed. Make sure the WPR shim rebuilt; close and
+re-launch the game.
+
+### "Achievement count says 0 but I reinstalled"
+
+Check the install log for `XnaAchievementCodeExtractor: N hardcoded
+achievement(s)` or `N achievement(s) from socialnetworks.xml.xnb`. If the
+extractor returned 0, the seed wrote 0 — neither
+`Content/xml/socialnetworks.xml.xnb` nor `AwardAchievement` IL literals
+nor `Content/Achievements/*.xnb` filenames worked for this game.
+
+For new "uses an inline `ACHIEVEMENT_KEYS[]`" titles, add a Source D entry
+in `XnaAchievementCodeExtractor.KnownProductCatalogues` keyed by ProductId.
+
+### "Sound is wrong / missing"
+
+XNA `MediaPlayer` and song-finished callbacks now work as of 21/05/2026
+(`Game.Tick` auto-pumps `FrameworkDispatcher.Update()` once per update).
+If sound is still wrong, suspect XACT — that path isn't fully complete.
 
 ---
 
-# Expected Behaviour During Alpha
+## Before opening an issue
 
-Because WPR is in alpha, the following are expected:
+1. **Pull the latest `main`** and rebuild. Compatibility shifts fast.
+2. **Reinstall the game** if a recent change touched the patcher table
+   (mentioned in [Update History](Update-History)) or the achievement
+   extractor.
+3. **Read the per-game `wpr_game_debug.log`** — first `[wpr-ex]` line is
+   usually the lead.
+4. **Search existing issues** at <https://github.com/Bubbleshum/WPR/issues>.
 
-- Games failing to boot
-- Random crashes
-- Missing graphics
-- Broken audio
-- Performance issues
-- Incomplete functionality
+If the issue is still there, open a new one with:
 
----
-
-# Helping Improve Compatibility
-
-Even failed tests are useful.
-
-Reporting:
-- what works
-- what crashes
-- where it crashes
-- screenshots/logs
-
-helps improve WPR significantly.
+| Info | Example |
+|---|---|
+| Game name | Hydro Thunder GO |
+| WPR commit hash | `c5e988d9` |
+| Platform | Windows 11 22H2 |
+| What you did | Opened a `.xap`, hit Run |
+| What happened | Black screen for 30 s then closed |
+| First `[wpr-ex]` line(s) from the log | (paste — include the stack trace, not just the message) |
 
 ---
 
-# Thank You
+## Expected behaviour during alpha
 
-Thank you for helping test and preserve Windows Phone games ❤️
+For honesty: the following are normal in alpha and not bugs per se:
+
+- Some games fail to boot.
+- Some games crash mid-gameplay.
+- Some shaders look wrong.
+- Some audio is missing in titles using XACT.
+- Android target shows a white screen.
+
+The [Compatibility List](Compatibility-List) tells you what to expect for
+the specific title you're testing.
+
+---
+
+## Related pages
+
+- [Architecture](Architecture) — pipeline, patcher table, reinstall rule.
+- [Compatibility List](Compatibility-List) — known status per game.
+- [Update History](Update-History) — what changed and when.
+- [Building WPR](Building-WPR) — Debug vs Release; the per-game log only
+  exists in Debug builds.

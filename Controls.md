@@ -1,214 +1,162 @@
 # Controls
 
-WPR currently supports multiple input methods depending on the platform and the game being played.
-
-Because WPR is still in active alpha development, input support may vary between titles.
-
----
-
-# Supported Input Types
-
-| Input Type | Status |
-|---|---|
-| Touchscreen | ✅ Supported |
-| Mouse | ✅ Supported |
-| Keyboard | ⚠️ Limited Support |
-| Xbox Controllers | ❌ Not Yet Supported |
-| Generic Gamepads | ⚠️ Experimental |
-| Accelerometer / Motion | ⚠️ Experimental |
+WPR maps modern input devices onto the Windows Phone touch / tilt model the
+games were written against. Mouse acts as touch on desktop; the keyboard
+drives a software accelerometer; real fingers and the mouse can coexist
+in the multi-touch slot table.
 
 ---
 
-# Touch Controls
+## Supported inputs
 
-Touch input is currently the primary supported input method.
-
-Most Windows Phone games rely heavily on touchscreen interaction.
-
-Supported platforms include:
-- Android devices
-- touchscreen Windows devices
-- desktop touch emulation via mouse
-
----
-
-## Multi-Touch Support
-
-Multi-touch support exists, but compatibility varies depending on the title.
-
-Some games may:
-- misread gestures
-- fail to detect multiple touches
-- require additional fixes
+| Input | Status | Notes |
+|---|---|---|
+| Touchscreen | Supported | Windows touch devices + Android (when the UI renders) |
+| Mouse (as touch) | Supported | Left click = touch, button-held drag = swipe |
+| Multi-touch | Supported | Real fingers + mouse share slots additively |
+| Keyboard | Supported | Drives the accelerometer simulator; per-game key bindings on top |
+| Xbox / generic gamepads | Not supported | No mapping layer yet |
 
 ---
 
-# Mouse Controls
+## Mouse as touch (desktop)
 
-Mouse input can emulate touchscreen interaction on desktop platforms.
-
-Typical behaviour:
+The mouse synthesises a single finger into the touch slot table:
 
 | Action | Result |
 |---|---|
-| Left Click | Touch |
-| Click + Drag | Swipe / Drag |
-| Scroll Wheel | Game-specific |
+| Left click (press) | `TouchLocationState.Pressed` |
+| Left button held + drag | `TouchLocationState.Moved` |
+| Left release | `TouchLocationState.Released` |
+| Hover (no button held) | No touch event |
+
+The hover-suppression matters: previously, SDL mouse-motion events were
+forwarded to the touch panel unconditionally, including no-button hover,
+which set `activeFingerId = 1` and routed the *next* real click into
+pinch-init instead of tap detection. Tap-gated screens (Tentacles'
+`LemmyTravelScreen`, "tap to continue" prompts) failed silently. Fixed
+22/05/2026 — `SDL2_FNAPlatform` skips synthesised Moved events when
+`evt.motion.state == 0`.
 
 ---
 
-# Keyboard Support
+## Multi-touch (additive with mouse-as-touch)
 
-Keyboard support is currently limited.
+Real fingers fill slots `0..MAX_TOUCHES-2` from `SDL_GetTouchFinger`. When
+`TouchPanel.MouseAsTouch` is on (the default for XNA games on WPR), the
+mouse takes the last slot with synthetic finger ID `int.MaxValue` so it
+can never collide with a real finger's ID.
 
-At present, keyboard input is mainly used for:
-- accelerometer emulation
-- motion/tilt controls in supported games
+Before this fix (22/05/2026), the touch poll branched either-or — turning
+`MouseAsTouch` on capped all input at a single touch even on multi-touch
+hardware. Sonic 4's "hold D-pad + tap jump" gameplay needed this.
 
 ---
 
-## Current Keyboard Usage
+## Keyboard accelerometer
 
-Typical mappings may include:
+WPR's Controls sidebar binds four keys to simulated phone tilt. Readings
+flow through the existing `Microsoft.Devices.Sensors.Accelerometer`, so
+games see them without any per-game shim work.
 
-| Key | Action |
+### Default bindings
+
+| Key | Tilt direction (screen-relative) |
 |---|---|
-| Arrow Keys | Simulated tilt / accelerometer |
-| WASD | Simulated tilt / accelerometer |
-| Escape | Back button |
+| `W` | Tilt up the screen |
+| `A` | Tilt left |
+| `S` | Tilt down |
+| `D` | Tilt right |
 
-> [!NOTE]
-> Keyboard behaviour may vary depending on the game.
+You can rebind all four on the Controls page in the WPR sidebar. The page
+also has:
 
----
+- **Sensitivity slider** — scales the magnitude of the synthesized reading.
+- **Master toggle** — disables the keyboard accelerometer entirely (use real
+  touch / no tilt).
+- **In-game tilt overlay** — small HUD that visualises the live reading,
+  drawn over the running game (Avalonia overlay for Silverlight, FNA
+  `DrawableGameComponent` for XNA).
+- **Live-preview dial** — same overlay, but on the Controls page so you can
+  test bindings before launching.
 
-# Planned Keyboard Features
+### Orientation-aware
 
-Future input improvements are planned, including:
+The screen-relative key intent is rotated into the device-portrait frame
+the WP7 sensor contract expects. So in a landscape game (W = "tilt up the
+screen"), the synthesized reading is the correct device-X tilt the game
+interprets as steer-left.
 
-- mapping keyboard keys to touch points
-- configurable key bindings
-- custom control layouts
-- virtual touch zones
-- improved desktop playability
+Desktop orientation is inferred from the back-buffer aspect because FNA's
+`Window.CurrentOrientation` only updates from SDL display-rotation events
+that never fire on the desktop.
 
-This will allow touch-heavy games to become more playable using keyboard input.
+### Polling APIs
 
----
+In addition to `ReadingChanged`, the shim exposes:
 
-# Controller Support
+- `Accelerometer.CurrentValue` — snapshot the latest reading.
+- `Accelerometer.IsDataValid` — set once a reading has been seen.
+- `Accelerometer.TimeBetweenUpdates` — read/write the polling interval.
 
-Controller support is currently incomplete.
+Games that poll instead of subscribing see live readings too.
 
-Some experimental gamepad functionality may exist internally, but proper controller support is not yet implemented.
+### Games that use it today
 
----
-
-## Current Controller Status
-
-| Controller Type | Status |
-|---|---|
-| Xbox One Controller | ❌ Unsupported |
-| Xbox Series Controller | ❌ Unsupported |
-| XInput Controllers | ❌ Unsupported |
-| Generic USB Controllers | ⚠️ Experimental |
-| PlayStation Controllers | ⚠️ Experimental |
-
----
-
-# Accelerometer Support
-
-Some Windows Phone games rely on device tilt controls.
-
-Current accelerometer support is experimental but functional in some titles.
+Hydro Thunder GO's steering goes through the accelerometer — set up your
+WASD bindings on the Controls page and tilt to steer. Anything else that
+queries `Microsoft.Devices.Sensors.Accelerometer` will work the same way.
 
 ---
 
-## Current Limitations
+## Per-game key bindings
 
-Possible issues include:
-- incorrect tilt direction
-- oversensitive movement
-- unsupported motion APIs
-- inconsistent behaviour between devices
-
----
-
-# Android Controls
-
-Android builds primarily use:
-- touchscreen input
-
-Experimental controller support may exist on some devices, but it is not officially supported yet.
+A handful of games hard-bind specific keys (e.g. for menu navigation).
+Where the game's own input handler reads `Keys.Whatever`, WPR forwards SDL
+key events into FNA's `Keyboard.GetState()` unchanged — keys you press hit
+the game directly.
 
 ---
 
-# Desktop Controls
+## Touch on Android
 
-Desktop platforms currently support:
-- mouse
-- limited keyboard input
-
-Touchscreen support depends on operating system support.
-
----
-
-# Unsupported Input Features
-
-Currently unsupported or incomplete features may include:
-- controller remapping
-- vibration / haptics
-- advanced gesture recognition
-- camera input
-- gyroscope APIs
-- some multi-controller scenarios
+When the Android target renders properly (see [Android Setup](Android-Setup)),
+touch flows through the same `SDL_GetTouchFinger` path that desktop uses.
+No accelerometer simulator on Android — the device's own accelerometer
+feeds the shim directly.
 
 ---
 
-# Input Issues
+## Common input issues
 
-## Touch Input Does Not Work
+### Tap doesn't register on desktop
 
-Try:
-- restarting the game
-- reinstalling the title
-- testing another game
-- updating to the latest WPR version
+If a "tap to continue" prompt ignores your mouse clicks, you may be on a
+build older than 22/05/2026 — the hover-suppression fix landed then. Pull,
+rebuild, retry.
 
----
+### Multi-touch only registers one finger
 
-## Controls Feel Incorrect
+Same date — the mouse-as-touch additive fix landed 22/05/2026. Older
+builds capped input at a single touch when `MouseAsTouch` was on.
 
-Some games may require:
-- game-specific fixes
-- input scaling adjustments
-- additional compatibility work
+### Tilt is inverted / wrong axis
 
-Input behaviour is still evolving during alpha development.
+Check the orientation: a landscape game expects portrait-frame tilt. The
+overlay on the Controls page lets you see what the game is seeing. If the
+sign is wrong, swap W/S or A/D in the bindings.
 
----
+### Keyboard accelerometer not responding
 
-# Game-Specific Controls
-
-Some games implement custom input systems that may not yet behave correctly in WPR.
-
-Check:
-- [Compatibility List](Compatibility-List)
-- GitHub Issues
-
-for known game-specific input issues.
+- Master toggle on the Controls page enabled?
+- Game actually using `Microsoft.Devices.Sensors.Accelerometer`? (Some
+  games use their own polling routine.)
+- Sensitivity high enough? Push it up — the default is conservative.
 
 ---
 
-# Feedback
+## Related pages
 
-Input feedback is extremely valuable.
-
-When reporting input issues, please include:
-- game name
-- platform
-- input device used
-- expected behaviour
-- actual behaviour
-
-This helps improve compatibility and control accuracy.
+- [Compatibility List](Compatibility-List) — per-game input notes.
+- [Update History](Update-History) — full changelog of input fixes.
+- [Troubleshooting](Troubleshooting) — failure modes and the per-game log.

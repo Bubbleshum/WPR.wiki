@@ -1,147 +1,146 @@
 # Compatibility List
 
 > [!WARNING]
-> WPR is currently in early alpha development.
->
-> Compatibility can change frequently between commits and branches.
+> Alpha software. Compatibility shifts commit-to-commit. This page is the
+> human-readable summary; the canonical source is the
+> [README](https://github.com/Bubbleshum/WPR) on the `main` branch.
+
+The [Update History](Update-History) page has the detailed changelog of
+fixes / regressions per game.
 
 ---
 
-# Compatibility Legend
+## Legend
 
 | Status | Meaning |
 |---|---|
-| ✅ Playable | Boots and runs end-to-end with only minor issues |
-| ⚠️ Partial | Boots but has crashes, glitches, or missing functionality |
-| ❌ Broken | Fails to boot or has major blocking issues |
-| ❔ Untested | Worked on older WPR forks but not verified on this fork |
+| ✅ Playable | Boots and runs end-to-end. Minor cosmetic issues OK. |
+| ⚠️ Partial | Boots; crashes / glitches / missing features in places. |
+| ❌ Broken | Doesn't boot, crashes early, or is missing critical shims. |
+| ❔ Untested | Reported playable on legacy WPR; not re-verified on this fork. |
+
+`[SL]` after the title means the game is a Silverlight package rather than
+XNA.
 
 ---
 
-# Current Compatibility Status
+## Current status (this fork)
 
-These titles have been tested on the current .NET 8 + Avalonia fork of WPR.
+Verified against the .NET 8 + Avalonia 11.3.9 fork.
 
 | Game | Status | Notes |
 |---|---|---|
 | 3D Brick Breaker | ✅ Playable | Working |
-| Asphalt 5 | ✅ Playable | Working |
+| Asphalt 5 | ✅ Playable | Promoted from Broken → Partial → Playable via `StartupMode` enum fix + tap-to-continue fix |
+| Assassin's Creed: Altaïr's Chronicles | ✅ Playable | End-to-end after deferring synchronous `SignedIn` invoke during the game's ctor |
 | Bejeweled Live + | ✅ Playable | Working |
 | Brain Challenge | ✅ Playable | Working |
 | Bug Village | ✅ Playable | Working |
 | Castlevania Puzzle | ⚠️ Partial | Loads but unable to start arcade or story mode |
 | Final Fantasy | ✅ Playable | Working |
-| Fruit Ninja | ✅ Playable | Working |
-| Hydro Thunder GO | ✅ Playable | Runs end-to-end |
-| Plants vs Zombies | ✅ Playable | End-to-end after SpriteBatch fixes |
-| Sonic 4 Episode 1 | ✅ Playable | Multi-touch and activation fixes implemented |
-| Tentacles | ✅ Playable | End-to-end after content loading fixes |
+| Fruit Ninja | ✅ Playable | No longer blocked on `GamerProfile.GetGamerPicture` |
+| Hydro Thunder GO | ✅ Playable | Runs end-to-end. Steering uses the keyboard accelerometer — see [Controls](Controls). Slow first load is expected. |
+| Plants vs Zombies | ✅ Playable | End-to-end after hardcoded `Sexy.Achievements.ACHIEVEMENT_KEYS[]` seed + tolerant `SpriteBatch` Begin/End |
+| Sonic 4 Episode 1 | ✅ Playable | Confirmed playable after `Game.Activated` deferred-fire + multi-touch fixes |
+| Tentacles | ✅ Playable | End-to-end after cross-ALC `ContentTypeReader` resolution + `Content/Scenes/` fallback + mouse-as-touch fixes |
 | Uno | ✅ Playable | Working |
 | Zuma's Revenge | ✅ Playable | Working |
-| Minesweeper `[SL]` | ❌ Broken | Gameplay still under verification |
-| Penguins Can't Fly | ❌ Broken | Missing shim / initialisation issue |
-| Acedia: Indie Horror | ❌ Broken | Crashes during object creation |
-| Asphalt Pogonya | ❌ Broken | Direct3D XAML hybrid unsupported |
-| Dig It | ❌ Broken | Missing leaderboard API shim |
-| Mirror's Edge | ❌ Broken | Crashes on launch |
+| Minesweeper `[SL]` | ❌ Broken | Help and Options pages now load; bottom app bar z-order fixed. Core gameplay still under verification. |
+| Penguins Can't Fly | ❌ Broken | `NullReferenceException` in `Penguin.PenguinGame.get_MenuShowing()` — missing shim / initialisation |
+| Acedia: Indie Horror | ❌ Broken | `InvalidOperationException: Sequence contains no elements` during `Activator.CreateInstance` |
+| Asphalt Pogonya | ❌ Broken | `PlatformNotSupportedException` on `PhoneDirect3DXamlAppInterop.App` (Direct3D XAML hybrid not supported) |
+| Dig It | ❌ Broken | `MissingMethodException: Microsoft.Xna.Framework.GamerServices.LeaderboardReader.get_TotalLeaderboardSize()` |
+| Mirror's Edge | ❌ Broken | Crashes on launch (RE in progress) |
 
 ---
 
-# Legacy Compatibility Reports
+## Legacy reports (Oct 2023, upstream WPR)
 
-These games were reported working on older WPR forks before the .NET 8 + Avalonia migration.
+These titles were tested on the upstream WPR before the .NET 8 + Avalonia
+migration. They have **not all** been re-verified on this fork — treat as
+a baseline of "things that used to work somewhere," not an active
+guarantee. Source:
+[Thetouchedjoe's list](https://github.com/Bubbleshum/WPR/blob/main/Research/Thetouchedjoe%20-%20WPR.txt).
 
-> [!NOTE]
-> These titles may or may not currently work on this fork.
-
-| Game | Legacy Status | Notes |
+| Game | Legacy status | Notes |
 |---|---|---|
-| Civilization Revolution | ❔ Untested | Legacy playable |
-| Cro-Mag Rally | ❔ Untested | Legacy playable |
-| Dream Track Nation | ❔ Untested | Legacy playable |
-| Final Fantasy 3 | ❔ Untested | Legacy playable |
-| I Love Katamari | ❔ Untested | Legacy playable |
-| ilomilo | ❔ Untested | Legacy playable |
-| Kinectimals | ❔ Untested | Legacy playable |
-| Max and the Magic Marker | ❔ Untested | Legacy playable |
-| MonstaFish | ❔ Untested | Legacy playable |
-| More Brain Exercise | ❔ Untested | Legacy playable |
-| NFS Undercover | ❔ Untested | Legacy playable |
-| Pac-Man | ❔ Untested | Legacy playable |
-| Skulls of the Shogun | ❔ Untested | Legacy playable |
-| Star Wars Cantina | ❔ Untested | Legacy playable |
-| The Sims 3 | ❔ Untested | Legacy playable |
-| The Sims Medieval | ❔ Untested | Legacy playable |
-| Tiki Towers | ❔ Untested | Legacy playable |
-| Tower Bloxx | ❔ Untested | Legacy playable |
-| Assassin's Creed: Altaïr's Chronicles | ⚠️ Partial | Graphics issues on some devices |
-| DeBlob Revolution | ⚠️ Partial | Crashes after early stages |
-| Earthworm Jim | ⚠️ Partial | Intermittent crashes |
-| Guitar Hero 5 Mobile | ⚠️ Partial | Crashes before music starts |
-| Ragdoll Run | ⚠️ Partial | Buggy |
-| Star Wars: Battle of the Hoth | ❌ Broken | Menu input broken |
-| Angry Birds | ❌ Broken | Crashes on launch |
-| BBB: App-ocalypse | ❌ Broken | Error screen on load |
-| Crimson Dragon: Side Story | ❌ Broken | Error screen on load |
+| Civilization Revolution | ❔ Untested on this fork | Legacy playable |
+| Cro-Mag Rally | ❔ Untested on this fork | Legacy playable |
+| Dream Track Nation | ❔ Untested on this fork | Legacy playable |
+| Final Fantasy 3 | ❔ Untested on this fork | Legacy playable |
+| I Love Katamari | ❔ Untested on this fork | Legacy playable |
+| ilomilo | ❔ Untested on this fork | Legacy playable |
+| Kinectimals | ❔ Untested on this fork | Legacy playable |
+| Max and the Magic Marker | ❔ Untested on this fork | Legacy playable |
+| MonstaFish | ❔ Untested on this fork | Legacy playable |
+| More Brain Exercise | ❔ Untested on this fork | Legacy playable |
+| NFS Undercover | ❔ Untested on this fork | Legacy playable |
+| Pac-Man | ❔ Untested on this fork | Legacy playable |
+| Skulls of the Shogun | ❔ Untested on this fork | Legacy playable |
+| Star Wars Cantina | ❔ Untested on this fork | Legacy playable |
+| The Sims 3 | ❔ Untested on this fork | Legacy playable |
+| The Sims Medieval | ❔ Untested on this fork | Legacy playable |
+| Tiki Towers | ❔ Untested on this fork | Legacy playable |
+| Tower Bloxx | ❔ Untested on this fork | Legacy playable |
+| DeBlob Revolution | ⚠️ Legacy partial | Can't progress past first set of stages — crashes on completion |
+| Earthworm Jim | ⚠️ Legacy partial | Crashes intermittently |
+| Guitar Hero 5 Mobile | ⚠️ Legacy partial | Crashes before music starts |
+| Ragdoll Run | ⚠️ Legacy partial | Buggy |
+| Star Wars: Battle of the Hoth | ❌ Legacy broken | Menu cannot select anything |
+| Angry Birds | ❌ Legacy broken | Crashes on launch |
+| BBB: App-ocalypse | ❌ Legacy broken | Error screen on load |
+| Crimson Dragon: Side Story | ❌ Legacy broken | Error screen on load |
 
 ---
 
-# Runtime Support
+## Runtime types
 
-| Runtime Type | Status | Notes |
+| Type | Status | Notes |
 |---|---|---|
-| XNA | ✅ Working | Main compatibility path |
-| Silverlight | ⚠️ Experimental | Limited support currently |
-| ModernNative | ❌ Unsupported | Native WinRT apps unsupported |
+| `XNA` | Working | Main path; runs on FNA via `WPR.XnaCompability` |
+| `Silverlight` | Experimental | Boots a small set of XAPs through `WPR.SilverlightCompability` Avalonia re-impl |
+| `ModernNative` | Not supported | C++/CX + WinRT apps ship as native PE — out of scope |
 
 ---
 
-# Known Issues
+## Common compatibility blockers
 
-Current common compatibility blockers include:
+Patterns that repeatedly show up in `[wpr-ex]` log lines when a game
+fails to boot or crashes mid-game:
 
-- Missing API shims
-- Silverlight control implementation gaps
-- Graphics rendering edge cases
-- Touch input quirks
-- Game-specific assumptions about WP7 hardware
-- Audio timing differences
-- Unimplemented GamerServices APIs
-
----
-
-# Reporting Compatibility
-
-If you test a game:
-
-1. Include the game name
-2. Include the WPR commit hash or branch
-3. Include platform information
-4. Include logs if possible
-5. Include screenshots if useful
-
-Please report findings through:
-- [Issues](https://github.com/Bubbleshum/WPR/issues)
+- **Missing API shim.** `MissingMethodException` on a `Microsoft.*` or
+  `System.*` member that's referenced by the game but not implemented in
+  our shims. Adding the shim is usually a few lines; check
+  [Contributing](Contributing) for the shim file layout convention.
+- **Silverlight control gap.** `WPR.SilverlightCompability` doesn't have
+  every WP7 toolkit control yet — `LongListSelector`, `WrapPanel`,
+  `PhoneTextBox`, `PerformanceProgressBar`, `GestureService` /
+  `GestureListener` are notable absences.
+- **Patcher table miss.** A type reference in the game's IL maps to a
+  type that doesn't exist in our shims and isn't in `Patches`. The IL is
+  rewritten at install time, so adding a `Patches` entry needs a reinstall
+  to take effect — see [Architecture](Architecture).
+- **Game-specific assumptions about WP7 hardware.** Accelerometer
+  orientation, memory budget, gamer-services availability, etc.
 
 ---
 
-# Screenshots
+## Reporting compatibility
 
-| Game | Screenshot |
+If you test a game and the status changed (either direction), please open
+an issue with:
+
+| Information | Example |
 |---|---|
-| Plants vs Zombies | ![](Images/sshot01.png) |
+| Game name | Hydro Thunder GO |
+| WPR commit hash | `c5e988d9` |
+| Platform | Windows 11 22H2 |
+| Status | Playable / Partial / Broken |
+| First error in `wpr_game_debug.log` | (paste) |
+| Notes | Steering didn't work until I bound A/D on the Controls page |
 
----
+The log lives at
+`%LocalAppData%\WPR\Apps\<ProductId>\wpr_game_debug.log` — see
+[Troubleshooting](Troubleshooting).
 
-# Notes
-
-- Compatibility may vary between Windows and Android
-- Some games require touch input
-- Some titles rely on unsupported Silverlight APIs
-- Performance can vary heavily depending on hardware
-
----
-
-# Last Updated
-
-22/05/2026
+Open issues at <https://github.com/Bubbleshum/WPR/issues>.
