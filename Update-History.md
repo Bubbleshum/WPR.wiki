@@ -2,6 +2,142 @@
 
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
+### 24/05/2026
+- Compat: Mirror's Edge promoted from Broken → Playable after the
+  `GamerServicesDispatcher.WindowHandle` fix below
+- Fix: Mirror's Edge booted to a flat grey screen (RGB 84,84,84) and never
+  drew anything else — `LoadContent` was never invoked, so the game cleared
+  to its background colour every frame and sat there. Root cause: Mirror's
+  Edge's `Game.Initialize()` override sets
+  `GamerServicesDispatcher.WindowHandle`, wrapped in a try/catch that only
+  swallows `GamerServicesNotAvailableException`, `NotSupportedException`,
+  and `InvalidOperationException`. Our shim's `WindowHandle` property threw
+  `NotImplementedException` on both get and set, which escaped the game's
+  narrow catch, propagated up into FNA's `Game.DoInitialize`, and was
+  swallowed there — leaving the game in a half-initialised state where
+  `LoadContent` and the rest of the boot sequence never ran. Fix: in
+  `Src/Core/Microsoft.Xna.Framework.GamerServices/GamerServicesDispatcher.cs`,
+  changed `WindowHandle` to a no-op auto-property
+  (`public static IntPtr WindowHandle { get; set; }`). We have no Live UI
+  tied to a host window handle anyway, so the stored value is never read
+  back by our stack. Shim-only — no reinstall
+- Compat: Need For Speed Undercover promoted from Legacy → Partial
+  (first-hand verification on this fork). Java-midp port wrapped in XNA
+  (entry point `midp.JavaLibGame` in `nf9_xna.dll`). Engine hardcodes a
+  landscape-right rotation for a phone held physically tilted:
+  `midp.Display.ctor` unconditionally sets `orientation = LANDSCAPE_RIGHT`
+  and `backBuffer.isLandscape = true`; `midp.Graphics.lanscapeTransform`
+  is `RotZ(π/2) × Translate(width, 0)` keyed off
+  `PresentationParameters.BackBufferWidth`; `midp.Graphics.clipRect`
+  hardcodes scissor clamps at 480 × 800 portrait logical bounds. Symptom:
+  on a desktop landscape window (no physical tilt) the engine renders
+  portrait UI content rotated 90° CW, so text reads top-to-bottom and the
+  scene appears rotated 90° from what a desktop user expects. Currently
+  launches in a portrait 480 × 800 window with content rotated 90°
+  (sideways-readable); playable in that state if the user tilts their
+  head or rotates their monitor. Investigated four host-side workarounds
+  (per-game rotation setting + RT trampoline; `PreparingDeviceSettings`
+  swap to landscape PP dims; PP swap + scissor rotation transform; PP
+  swap + scissor rotation + `SpriteBatch` transform override with
+  letterbox fit) — each either failed to progress past the EA splash,
+  hit the engine's hardcoded portrait scissor clamps, left engine-rotated
+  text sideways, or misaligned non-UI draws (cars, background, EA splash)
+  with the letterbox region. All reverted. Net: no clean desktop-landscape
+  interpretation without per-game asset/engine patches; likely affects
+  other Java-midp ports too. No net code changes landed
+
+### 23/05/2026
+- Compat: Fable Coin Golf promoted to Playable — plays end-to-end and closes
+  cleanly after the two fixes below
+- Fix: Fable Coin Golf aborted during initial content load with a
+  `ContentLoadException` wrapping `FileNotFoundException` for
+  `Content/data/Brightwall_Wall_Rock_Snow__0.xnb`. Root cause: the XAP ships
+  without that chapter-2 texture, but the obstacle list still references it,
+  and the reference is embedded as an external reference inside the
+  BasicEffect XNB rather than being read via a direct `OpenStream` call.
+  FNA's `TitleContainer.OpenStream` correctly rethrows
+  `FileNotFoundException` (as required by Castlevania Puzzle's
+  localized-asset try/catch fallback — see the 22/05 entry), so the missing
+  asset surfaced as a fatal load failure rather than degrading. Fix: in
+  `Src/ThirdParty/fna/src/Content/ContentReader.cs`,
+  `ReadExternalReference<T>` now catches `ContentLoadException` whose inner
+  cause is `FileNotFoundException` and returns `default(T)`. Embedded
+  external references inside other XNBs degrade gracefully; direct
+  `OpenStream` callers (Castlevania Puzzle's localization fallback) still
+  see the exception and can run their own catch. Shim-only — no reinstall
+- Fix: Fable Coin Golf crashed on window close with a fatal
+  `AccessViolationException` raised from native FNA3D — uncatchable, took
+  the host process down. Root cause: `ResetWprSingletons` in
+  `Src/Core/WPR/ApplicationLaunch.cs` had a broad sweep that walked every
+  type in every Default-ALC sibling DLL and called `f.GetValue(null)` on
+  its static fields, which implicitly triggered the static constructor of
+  any untouched type. Fable's `CIwAttractor.cctor` builds a `VertexBuffer`
+  via the native FNA3D path; at shutdown the `GraphicsDevice` was already
+  torn down, so the native call dereferenced freed device state and raised
+  the AV. Fix: removed the broad sweep entirely. Sibling-DLL touches are
+  now restricted to the hand-curated `_PerLaunchFlagsToReset` allow-list
+  (currently just `PressPlay.FFWD.Application.quitNextUpdate` for
+  Tentacles, which Fable doesn't use), so untouched types never get
+  cctor-triggered at shutdown. Shim-only — no reinstall
+- Compat: Asteroids Deluxe promoted from Broken → Playable after the
+  `Type2.GetType` fix below — clears the `Krome.GameRoom.UI.Screens.InGameScreenData.set_Machine`
+  crash recorded in the 22/05 entry
+- Fix: Asteroids Deluxe (and any Krome-based title where a sibling library
+  DLL calls `Type.GetType("X, MainUserAssembly")`) crashed during the
+  initial screen-state machine transition with a `FileLoadException`
+  wrapping `NotSupportedException: A non-collectible assembly may not
+  reference a collectible assembly`. Root cause: `Krome.dll` (sibling
+  library, loaded into the Default `AssemblyLoadContext` by design to
+  satisfy the non-collectible-cannot-reference-collectible rule) called
+  `Type.GetType("AsteroidsDeluxe, ...")`, which our patcher routes
+  through `WPR.WindowsCompability.Type2.GetType` in
+  `Src/Core/WPR.WindowsCompability/Type2.cs`. That shim previously
+  delegated straight to the framework `Type.GetType(string)`, whose
+  binder resolves assemblies through the Default ALC — but
+  `AsteroidsDeluxe.dll` lives in the per-launch collectible user ALC, so
+  the CLR's cross-ALC collectibility check tripped and the bind failed.
+  Fix: `Type2.GetType` now searches `AssemblyLoadContext.All` for an
+  assembly whose simple name matches the type's assembly qualifier and
+  resolves the type via `Assembly.GetType` directly, bypassing the
+  framework binder entirely. The new path is a pure managed lookup with
+  no cross-ALC collectibility validation, so the binding succeeds.
+  Shim-only — no reinstall
+- Compat: Tentacles confirmed Playable end-to-end including clean relaunch
+  after the fix below (first launch was already fine; second launch was
+  silently quitting at frame 0)
+- Fix: Tentacles silently closed its XNA window immediately on the second
+  launch in a WPR session — no error, no log line, just an instant quit
+  after the first frame. First launch was fine, and the symptom only
+  appeared if the user backed out via the main-menu Back button (which
+  routes `MainMenu.OnDoQuit → PressPlay.FFWD.Application.Quit`) on launch
+  one. Root cause: Tentacles is built on the PressPlay.FFWD mini-engine
+  (`PressPlay.FFWD.dll`), which ships as a sibling DLL of the main
+  `Tentacles.dll`. WPR's assembly resolver routes sibling DLLs into the
+  non-collectible **Default `AssemblyLoadContext`** (to satisfy the
+  "non-collectible assemblies may not reference collectible assemblies"
+  rule), so FFWD's managed statics survive across launches.
+  `PressPlay.FFWD.Application.quitNextUpdate` is a `private static bool`
+  that `Application.Quit()` flips to `true`; the next frame
+  `Application.Update` reads it and calls `Game.Exit()`. On launch one
+  this works correctly. On launch two, FFWD was already loaded in
+  Default ALC, the new `Application` instance read the still-`true` flag
+  at frame 0 and immediately called `Game.Exit()`. Fix: in
+  `Src/Core/WPR/ApplicationLaunch.cs`, track sibling DLLs that the
+  Default-ALC resolver pulls from the user install folder (new
+  `_DefaultAlcUserSiblings` list) and extend `ResetWprSingletons` to
+  reset per-launch state on those siblings between launches with a
+  deliberately narrow policy: clear all `IList`/`IDictionary` static
+  fields in place (mutation, not `SetValue`, so it works through
+  `static readonly`), and reset specific known per-launch flag fields by
+  name via an allow-list (`_PerLaunchFlagsToReset`), currently
+  `PressPlay.FFWD.Application.quitNextUpdate`. Adding fields to the
+  allow-list requires manual confirmation that the field is a plain
+  managed bool/int, not `[ThreadStatic]` or JIT-inlined — an earlier
+  blanket `SetValue` on every writable value-type static crashed with a
+  fatal `0x80131506 COR_E_EXECUTIONENGINE`. Shim-only — no reinstall
+- Compat: Tiki Towers promoted from Legacy → Playable (first-hand
+  verification on this fork)
+
 ### 22/05/2026
 - Compat: Storm in a Teacup tested on this fork — marked Partial. Boots and
   is playable end-to-end but exhibits major graphics issues during gameplay
