@@ -2,6 +2,69 @@
 
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
+### 04/06/2026
+- Compat: hardcoded achievement catalogues rolled out to 14 games — Zombies!!!,
+  Plants vs Zombies, 3D Brick Breaker Revolution, Brain Challenge, Bug Village,
+  Fruit Ninja, Fruit Ninja (2013), Max and the Magic Marker, MonstaFish, Need
+  For Speed Undercover, Civilization Revolution, Tentacles, Tiki Towers, Tower
+  Bloxx New York. Each has an `achievements.json` manifest + per-achievement
+  icons committed under `Src/Database/Achievements/<productId>/` and mirrored
+  into the Android assets tree.
+- Compat: Fruit Ninja — in-game *new* achievement earns now record correctly.
+  Achievements the game already marked earned in its own save aren't
+  re-awarded (the game skips them), so they don't appear retroactively in WPR.
+  That's game-save behaviour, not a WPR bug.
+- Feat: achievement catalogues are now the sole source of achievement data.
+  `XnaAchievementSeeder` reconciles non-destructively at **install** and at
+  **app startup** (for installed games): inserts new rows, updates changed
+  name/description/score/icon, removes rows whose key is no longer in the
+  catalogue, and never resets earned state. The runtime TrueAchievements
+  scraper path was removed and the old IL/XML `XnaAchievementCodeExtractor`
+  was deleted.
+- Fix: any XNA game that set a not-yet-present gamer property/stat during play
+  crashed with a bogus "Please check your memory usage" dialog and then exited
+  (seen on Fruit Ninja 2013 on an achievement unlock). Root cause:
+  `Microsoft.Xna.Framework.GamerServices.PropertyDictionary.GetProperty`
+  ignored its `demandCreate` flag and returned null, so the first write of a
+  fresh property NRE'd in `SetValue`/`SetTypedValue`; the game caught it and
+  surfaced the memory dialog. Fix: honour `demandCreate` by allocating a new
+  `ObjectPropertyValue` when the key is absent. Shim-only — no reinstall
+- Fix: in-game gamerpic rendered blank (and crashed games that draw it).
+  `GamerProfile.GetGamerPicture` returned `Stream.Null` when no avatar was
+  configured, so `Texture2D.FromStream` produced a null texture. Fix: fall
+  back to a bundled default avatar. Shim-only — no reinstall
+- Fix: the Windows achievement-unlock toast briefly stole window focus →
+  SDL `FOCUS_LOST`/`FOCUS_GAINED` → FNA `Game.IsActive` flipped →
+  `OnActivated`/`OnDeactivated` fired mid-tick, which some WP7 ports throw
+  inside. Fix: new `WprActivationGuard` makes the SDL focus branches ignore
+  the toast-induced focus blip so the toast no longer disrupts the game.
+  Shim-only — no reinstall
+- Fix: the WPR Achievements page (trophy nav) was loaded once and cached, so a
+  game catalogued/installed after the page was first viewed didn't appear until
+  restart. Fix: the page now reloads each time it's shown. Shim-only — no
+  reinstall
+
+### 02/06/2026
+- Compat: Zombies!!! (Babaroga) added as Playable. Boots and plays end-to-end;
+  its in-game achievement screen now populates instead of rendering empty. Root
+  cause of the empty list: the game builds its own achievement UI from our
+  `SignedInGamer.BeginGetAchievements` shim and calls
+  `Texture2D.FromStream(device, Achievement.GetPicture())` per row — with no
+  seeded icon, `GetPicture()` threw and the build loop aborted right after its
+  `u.Clear()`, leaving the list empty. Fixed by shipping a hardcoded achievement
+  catalogue for the game (17 entries + real 64×64 icons), keyed to the literals
+  the game passes to `XnaGame.AwardAchievement("…")` so unlocks register.
+- Feature: achievements are now sourced solely from committed per-game
+  catalogues under `Src/Database/Achievements/<productId>/` (an
+  `achievements.json` manifest + one PNG per achievement). They are autofilled /
+  reconciled into the DB non-destructively at install and at startup — new rows
+  inserted, changed metadata updated, earned state never reset. The old
+  install-time IL/XML achievement extractor and the runtime TrueAchievements
+  scraper were removed. Catalogues built so far: Zombies!!!, Plants vs Zombies,
+  Brain Challenge, Bug Village, Fruit Ninja, Max and the Magic Marker,
+  MonstaFish, Need For Speed Undercover, Civilization Revolution, Tentacles,
+  Tiki Towers, Tower Bloxx.
+
 ### 24/05/2026
 - Compat: Mirror's Edge promoted from Broken → Playable after the
   `GamerServicesDispatcher.WindowHandle` fix below
