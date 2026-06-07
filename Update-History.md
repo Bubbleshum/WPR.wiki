@@ -2,7 +2,98 @@
 
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
+### 07/06/2026
+- Compat: Civilization Revolution promoted from Legacy → Playable (first-hand
+  verification on this fork); achievements work — the game tracks unlocks and
+  the achievement toast fires off its hardcoded catalogue
+  (`Src/Database/Achievements/f1126266-30a0-4bfc-8985-97cb1d6821b0/`).
+- Compat: Risk promoted to Playable — boots past its logo and plays
+  end-to-end; achievements now work (the game tracks unlocks and the
+  achievement toast fires).
+- Fix: Risk hung on a black logo screen and never reached the menu. Root
+  cause: `MpWiFiNetwork..ctor` calls
+  `DeviceExtendedProperties.GetValue("DeviceUniqueId")`, which our
+  `Microsoft.Phone` shim returned `null` for; the resulting
+  `NullReferenceException` was silently swallowed by the broad catch in
+  `XNAGame.Update`, so the game wedged on its logo with no error surfaced.
+  Fix: the shim now returns a stable 20-byte device id (SHA-1 of the machine
+  name) for `DeviceUniqueId`. Shim-only — no reinstall
+- Feat: hardcoded achievement catalogue added for Risk — all 20 achievements
+  (200 GamerScore) with names, descriptions, GamerScore and icons, committed
+  under `Src/Database/Achievements/4e70a2e0-b2bb-4647-886d-a0977c5a9b90/` as
+  an `achievements.json` manifest + one PNG per achievement, mirrored into the
+  Android assets tree. Keys are fixed literals from the game's
+  `GetKeyFromMedalId` over the `MedalHandler.MedalId` enum, so they match the
+  game's internal achievement keys exactly and unlocks are tracked.
+- Feat: re-added a first-chance exception logger (`[wpr-fce]`) to the per-game
+  debug log to surface exceptions that games swallow in broad catch blocks —
+  this is what pinpointed the Risk NRE.
+- Feat: launch notification now prefers the curated catalogue game name
+  ("Risk") over the manifest title.
+- Compat: Assassin's Creed (Altaïr's Chronicles HD) achievements now work —
+  the game tracks unlocks and the achievement toast fires.
+- Feat: hardcoded achievement catalogue added for Assassin's Creed — all 19
+  achievements (200 GamerScore) with names, descriptions, GamerScore and
+  icons, committed under
+  `Src/Database/Achievements/40d77c09-c1e6-df11-a844-00237de2db9e/` as an
+  `achievements.json` manifest + one PNG per achievement, mirrored into the
+  Android assets tree. Keys recovered by decompiling the game's
+  `BeginAwardAchievement` call sites (including exact quirks such as a
+  trailing space and missing apostrophes), so they match the game's internal
+  achievement keys exactly and unlocks are tracked.
+- Compat: The Sims 3 demoted from Playable → Partial — the game runs but
+  renders sideways (rotated 90°, wrong screen orientation), so it is not
+  fully playable. Same root issue as Need For Speed Undercover (engine bakes
+  a landscape-right phone rotation; on a desktop window the content reads
+  sideways).
+- Compat: Asphalt 5 achievements now work — the game tracks unlocks and
+  the achievement toast fires.
+- Feat: hardcoded achievement catalogue added for Asphalt 5 — all 16
+  achievements (200 GamerScore) with names, descriptions, GamerScore and
+  icons, committed under
+  `Src/Database/Achievements/20e77ac3-00c2-416e-8054-7d081afb73de/` as an
+  `achievements.json` manifest + one PNG per achievement, mirrored into the
+  Android assets tree. Keys recovered by decompiling the game's
+  `BeginAwardAchievement` call sites, so they match the game's internal
+  achievement keys exactly and unlocks are tracked.
+- Compat: Angry Birds achievements now work — the game tracks unlocks and
+  the achievement toast fires.
+- Feat: hardcoded achievement catalogue added for Angry Birds — all 20
+  achievements with names, descriptions, GamerScore and icons, committed
+  under `Src/Database/Achievements/e4571a02-0b87-e011-986b-78e7d1fa76f8/`
+  as an `achievements.json` manifest + one PNG per achievement, mirrored
+  into the Android assets tree. Keys match the game's internal achievement
+  keys, so unlocks are tracked and the achievement toast fires.
+- Compat: Kinectimals promoted from Legacy → Playable (first-hand
+  verification on this fork) and now ships an achievement catalogue.
+- Fix: Kinectimals hung forever on its splash screen and never reached the
+  menu. Root cause: its `AchievementManager.Initialise()` calls
+  `GetAchievements()` and indexes the returned collection by achievement name
+  every tick; with the achievement DB empty, our `AchievementCollection`
+  string indexer returned `null` on a miss, so the game dereferenced null →
+  `NullReferenceException` every frame and the splash → menu transition never
+  completed. (The native FAudio "Empty group!" warnings in the logs were
+  unrelated and harmless.) Fix: harden the `AchievementCollection` string
+  indexer to return an unearned placeholder instead of `null`, matching
+  real-WP7 behaviour where `GetAchievements()` always returns the game's full
+  catalogue. Shim-only — no reinstall
+- Feat: hardcoded achievement catalogue added for Kinectimals — all 15
+  achievements with names, descriptions, GamerScore and icons, committed under
+  `Src/Database/Achievements/5a3f9c59-1d30-4895-bb76-641bdd959a8c/` as an
+  `achievements.json` manifest + one PNG per achievement, mirrored into the
+  Android assets tree. Keys match the game's internal award keys, so unlocks
+  are tracked and the achievement toast fires correctly.
+
 ### 04/06/2026
+- Compat: The Sims 3 promoted from Legacy → Playable (first-hand
+  verification on this fork) and now ships an achievement catalogue.
+- Feat: hardcoded achievement catalogue added for The Sims 3 — 18
+  achievements / 200G, with per-achievement icons sliced from
+  TrueAchievements and the real in-game achievement keys recovered by
+  decompiling `sims3.dll`. Committed under
+  `Src/Database/Achievements/9995f674-0ad7-df11-a844-00237de2db9e/` as an
+  `achievements.json` manifest + one PNG per achievement, mirrored into the
+  Android assets tree.
 - Compat: hardcoded achievement catalogues rolled out to 14 games — Zombies!!!,
   Plants vs Zombies, 3D Brick Breaker Revolution, Brain Challenge, Bug Village,
   Fruit Ninja, Fruit Ninja (2013), Max and the Magic Marker, MonstaFish, Need

@@ -35,24 +35,27 @@ Verified against the .NET 8 + Avalonia 11.3.9 fork.
 | Game | Status | Achievements | Notes |
 | --------------------------------------- | ------------ | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 3D Brick Breaker | ✅ Playable | ✅ | Working |
-| Angry Birds | ✅ Playable | — | Promoted from Legacy Broken → Playable after first-hand verification on this fork |
-| Asphalt 5 | ✅ Playable | — | Promoted from Broken → Partial → Playable via `StartupMode` enum fix + tap-to-continue fix |
-| Assassin's Creed: Altaïr's Chronicles | ✅ Playable | — | End-to-end after deferring synchronous `SignedIn` invoke during the game's ctor |
+| Angry Birds | ✅ Playable | ✅ | Promoted from Legacy Broken → Playable after first-hand verification on this fork |
+| Asphalt 5 | ✅ Playable | ✅ | Promoted from Broken → Partial → Playable via `StartupMode` enum fix + tap-to-continue fix |
+| Assassin's Creed: Altaïr's Chronicles | ✅ Playable | ✅ | End-to-end after deferring synchronous `SignedIn` invoke during the game's ctor |
 | Asteroids Deluxe | ✅ Playable | — | Promoted from Broken → Playable after routing `Type2.GetType` through `AssemblyLoadContext.All` to bypass the CLR's cross-ALC collectibility check |
 | Bejeweled Live + | ✅ Playable | — | Working |
 | Brain Challenge | ✅ Playable | ✅ | Working |
 | Bug Village | ✅ Playable | ✅ | Working |
 | Castlevania Puzzle | ✅ Playable | — | Promoted from Partial → Playable after FNA `TitleContainer.OpenStream` was made to rethrow `FileNotFoundException` instead of silently returning `null` — restored the game's localized-asset try/catch fallback |
+| Civilization Revolution | ✅ Playable | ✅ | Promoted from Legacy → Playable after first-hand verification on this fork |
 | Fable Coin Golf | ✅ Playable | — | Plays end-to-end; closes cleanly |
 | Final Fantasy | ✅ Playable | — | Working |
 | Fruit Ninja | ✅ Playable | ✅ | No longer blocked on `GamerProfile.GetGamerPicture` |
 | Guitar Hero 5 Mobile | ✅ Playable | — | Promoted from Legacy → Playable after first-hand verification on this fork |
 | Hydro Thunder GO | ✅ Playable | — | Runs end-to-end. Steering uses the keyboard accelerometer — see [Controls](Controls). Slow first load is expected. |
 | I Dig It | ✅ Playable | — | Promoted from Broken → Playable after routing sibling DLLs (Chipmunk) into the Default ALC + filling out the `LeaderboardReader` property surface |
+| Kinectimals | ✅ Playable | ✅ | Promoted from Legacy → Playable after hardening the `AchievementCollection` string indexer to return an unearned placeholder instead of `null`, fixing the splash-screen hang |
 | Max and the Magic Marker | ✅ Playable | ✅ | Promoted from Legacy → Playable after `Texture` finalizer guard, widening `TouchPanel.LastActiveTouchId` to `long`, and disabling `SDL_HINT_TOUCH_MOUSE_EVENTS` |
 | Mirror's Edge | ✅ Playable | — | Promoted from Broken → Playable after stubbing `GamerServicesDispatcher.WindowHandle` to a no-op auto-property — `NotImplementedException` was escaping the game's `Initialize` try/catch |
 | Pac-Man | ✅ Playable | — | Promoted from Legacy → Playable after first-hand verification on this fork |
 | Plants vs Zombies | ✅ Playable | ✅ | End-to-end after hardcoded `Sexy.Achievements.ACHIEVEMENT_KEYS[]` seed + tolerant `SpriteBatch` Begin/End |
+| Risk | ✅ Playable | ✅ | Promoted to Playable after `DeviceExtendedProperties.GetValue("DeviceUniqueId")` returned a stable 20-byte id instead of `null`, clearing the silently-swallowed NRE that hung the logo screen |
 | Sonic 4 Episode 1 | ✅ Playable | — | Confirmed playable after `Game.Activated` deferred-fire + multi-touch fixes |
 | Tentacles | ✅ Playable | ✅ | Plays cleanly end-to-end; relaunches correctly after quitting |
 | The Sims Medieval | ✅ Playable | — | Promoted from Legacy → Playable after first-hand verification on this fork |
@@ -63,6 +66,7 @@ Verified against the .NET 8 + Avalonia 11.3.9 fork.
 | Zuma's Revenge | ✅ Playable | — | Working |
 | Need For Speed Undercover | ⚠️ Partial | ✅ | Promoted from Legacy → Partial — Java-midp port; engine bakes a 90° rotation for a landscape-right phone, so text reads sideways on desktop |
 | Storm in a Teacup | ⚠️ Partial | — | Boots and is playable but suffers from major graphics issues during gameplay |
+| The Sims 3 | ⚠️ Partial | ✅ | Demoted from Playable → Partial — plays sideways (renders rotated 90°, wrong orientation), same root issue as Need For Speed Undercover; ships an 18-achievement / 200G hardcoded catalogue |
 | Minesweeper `[SL]` | ❌ Broken | — | Help and Options pages now load; bottom app bar z-order fixed. Core gameplay still under verification. |
 | Penguins Can't Fly | ❌ Broken | — | `NullReferenceException` in `Penguin.PenguinGame.get_MenuShowing()` — missing shim / initialisation |
 | Acedia: Indie Horror | ❌ Broken | — | `InvalidOperationException: Sequence contains no elements` during `Activator.CreateInstance` |
@@ -81,17 +85,14 @@ guarantee. Source:
 
 | Game | Legacy status | Achievements | Notes |
 | ------------------------------- | ------------------------- | --- | ----------------------------------------------------------------- |
-| Civilization Revolution | ❔ Untested on this fork | ✅ | Legacy playable |
 | Cro-Mag Rally | ❔ Untested on this fork | — | Legacy playable |
 | Dream Track Nation | ❔ Untested on this fork | — | Legacy playable |
 | I Love Katamari | ❔ Untested on this fork | — | Legacy playable |
 | ilomilo | ❔ Untested on this fork | — | Legacy playable |
-| Kinectimals | ❔ Untested on this fork | — | Legacy playable |
 | MonstaFish | ❔ Untested on this fork | ✅ | Legacy playable |
 | More Brain Exercise | ❔ Untested on this fork | — | Legacy playable |
 | Skulls of the Shogun | ❔ Untested on this fork | — | Legacy playable |
 | Star Wars Cantina | ❔ Untested on this fork | — | Legacy playable |
-| The Sims 3 | ❔ Untested on this fork | — | Legacy playable |
 | Tower Bloxx | ❔ Untested on this fork | ✅ | Legacy playable |
 | DeBlob Revolution | ⚠️ Legacy partial | — | Can't progress past first set of stages — crashes on completion |
 | Earthworm Jim | ⚠️ Legacy partial | — | Crashes intermittently |
