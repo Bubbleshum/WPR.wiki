@@ -38,14 +38,14 @@ Verified against the .NET 8 + Avalonia 11.3.9 fork.
 | Angry Birds | ✅ Playable | ✅ | Promoted from Legacy Broken → Playable after first-hand verification on this fork |
 | Asphalt 5 | ✅ Playable | ✅ | Promoted from Broken → Partial → Playable via `StartupMode` enum fix + tap-to-continue fix |
 | Assassin's Creed: Altaïr's Chronicles | ✅ Playable | ✅ | End-to-end after deferring synchronous `SignedIn` invoke during the game's ctor |
-| Asteroids Deluxe | ✅ Playable | — | Promoted from Broken → Playable after routing `Type2.GetType` through `AssemblyLoadContext.All` to bypass the CLR's cross-ALC collectibility check |
-| Bejeweled Live + | ✅ Playable | — | Working |
+| Asteroids Deluxe | ✅ Playable | ✅ | Ships a 10-achievement / 200G hardcoded catalogue (Krome "Game Room" engine); achievements track, display and unlock, and the toast fires |
+| Bejeweled Live + | ✅ Playable | ✅ | Working |
 | Brain Challenge | ✅ Playable | ✅ | Working |
 | Bug Village | ✅ Playable | ✅ | Working |
-| Castlevania Puzzle | ✅ Playable | — | Promoted from Partial → Playable after FNA `TitleContainer.OpenStream` was made to rethrow `FileNotFoundException` instead of silently returning `null` — restored the game's localized-asset try/catch fallback |
+| Castlevania Puzzle | ✅ Playable | ✅ | Playable; now ships a 16-achievement / 200G hardcoded catalogue (keys from `Achievements.LIVE_ACHIEVEMENT_NAMES`) so achievements track and the toast fires |
 | Civilization Revolution | ✅ Playable | ✅ | Promoted from Legacy → Playable after first-hand verification on this fork |
-| Fable Coin Golf | ✅ Playable | — | Plays end-to-end; closes cleanly |
-| Final Fantasy | ✅ Playable | — | Working |
+| Cro-Mag Rally | ✅ Playable | ✅ | Promoted from Legacy → Playable after first-hand verification on this fork; ships a 14-achievement / 200G hardcoded catalogue (keys from `PangeaCoreLib.LIVESupport`) |
+| Final Fantasy | ✅ Playable | ✅ | Working; ships an 18-achievement / 200G hardcoded catalogue so achievements track and the toast fires |
 | Fruit Ninja | ✅ Playable | ✅ | No longer blocked on `GamerProfile.GetGamerPicture` |
 | Guitar Hero 5 Mobile | ✅ Playable | — | Promoted from Legacy → Playable after first-hand verification on this fork |
 | Hydro Thunder GO | ✅ Playable | — | Runs end-to-end. Steering uses the keyboard accelerometer — see [Controls](Controls). Slow first load is expected. |
@@ -53,18 +53,21 @@ Verified against the .NET 8 + Avalonia 11.3.9 fork.
 | Kinectimals | ✅ Playable | ✅ | Promoted from Legacy → Playable after hardening the `AchievementCollection` string indexer to return an unearned placeholder instead of `null`, fixing the splash-screen hang |
 | Max and the Magic Marker | ✅ Playable | ✅ | Promoted from Legacy → Playable after `Texture` finalizer guard, widening `TouchPanel.LastActiveTouchId` to `long`, and disabling `SDL_HINT_TOUCH_MOUSE_EVENTS` |
 | Mirror's Edge | ✅ Playable | — | Promoted from Broken → Playable after stubbing `GamerServicesDispatcher.WindowHandle` to a no-op auto-property — `NotImplementedException` was escaping the game's `Initialize` try/catch |
+| MonstaFish | ✅ Playable | ✅ | Promoted from Legacy → Playable after first-hand verification on this fork; achievements track and the toast fires |
 | Pac-Man | ✅ Playable | — | Promoted from Legacy → Playable after first-hand verification on this fork |
 | Plants vs Zombies | ✅ Playable | ✅ | End-to-end after hardcoded `Sexy.Achievements.ACHIEVEMENT_KEYS[]` seed + tolerant `SpriteBatch` Begin/End |
 | Risk | ✅ Playable | ✅ | Promoted to Playable after `DeviceExtendedProperties.GetValue("DeviceUniqueId")` returned a stable 20-byte id instead of `null`, clearing the silently-swallowed NRE that hung the logo screen |
-| Sonic 4 Episode 1 | ✅ Playable | — | Confirmed playable after `Game.Activated` deferred-fire + multi-touch fixes |
+| Sonic 4 Episode 1 | ✅ Playable | ✅ | Playable after `Game.Activated` deferred-fire + multi-touch fixes; now ships a 16-achievement / 200G hardcoded catalogue (keys `A1`–`A16` from `AppMain.achievements`) so achievements track and the toast fires |
 | Tentacles | ✅ Playable | ✅ | Plays cleanly end-to-end; relaunches correctly after quitting |
-| The Sims Medieval | ✅ Playable | — | Promoted from Legacy → Playable after first-hand verification on this fork |
+| The Sims Medieval | ✅ Playable | ✅ | Promoted from Legacy → Playable; ships a 20-achievement / 200G hardcoded catalogue so achievements track and the toast fires; in-game menus and the Achievements screen now navigate correctly (Esc = WP7 Back) |
 | Tiki Towers | ✅ Playable | ✅ | Promoted from Legacy → Playable after first-hand verification on this fork |
 | Uno | ✅ Playable | — | Working |
-| Z0MB1ES (on teh ph0ne) | ✅ Playable | — | Working |
+| Z0MB1ES (on teh ph0ne) | ✅ Playable | ✅ | Ships a 20-achievement / 200G hardcoded catalogue themed on the game's mini-games (I MAED A GAM3, Time Viking, Endless Z0mb1es, etc.) |
 | Zombies!!! | ✅ Playable | ✅ | Babaroga board-game port. Plays end-to-end; in-game achievement list populates from the hardcoded catalogue (17 / 200G) instead of rendering empty |
 | Zuma's Revenge | ✅ Playable | — | Working |
+| Fable Coin Golf | ⚠️ Partial | — | Demoted from Playable → Partial — menus work but a level shows a black screen on start |
 | Need For Speed Undercover | ⚠️ Partial | ✅ | Promoted from Legacy → Partial — Java-midp port; engine bakes a 90° rotation for a landscape-right phone, so text reads sideways on desktop |
+| Star Wars: The Battle for Hoth | ⚠️ Partial | ✅ | Playable end-to-end (boots, menus, loads/plays levels) after `MediaPlayerLauncher` + `PhoneApplicationService.Activated` fixes, but renders sideways/rotated 90° on desktop; ships an 18-achievement / 200G hardcoded catalogue |
 | Storm in a Teacup | ⚠️ Partial | — | Boots and is playable but suffers from major graphics issues during gameplay |
 | The Sims 3 | ⚠️ Partial | ✅ | Demoted from Playable → Partial — plays sideways (renders rotated 90°, wrong orientation), same root issue as Need For Speed Undercover; ships an 18-achievement / 200G hardcoded catalogue |
 | Minesweeper `[SL]` | ❌ Broken | — | Help and Options pages now load; bottom app bar z-order fixed. Core gameplay still under verification. |
@@ -85,11 +88,9 @@ guarantee. Source:
 
 | Game | Legacy status | Achievements | Notes |
 | ------------------------------- | ------------------------- | --- | ----------------------------------------------------------------- |
-| Cro-Mag Rally | ❔ Untested on this fork | — | Legacy playable |
 | Dream Track Nation | ❔ Untested on this fork | — | Legacy playable |
 | I Love Katamari | ❔ Untested on this fork | — | Legacy playable |
 | ilomilo | ❔ Untested on this fork | — | Legacy playable |
-| MonstaFish | ❔ Untested on this fork | ✅ | Legacy playable |
 | More Brain Exercise | ❔ Untested on this fork | — | Legacy playable |
 | Skulls of the Shogun | ❔ Untested on this fork | — | Legacy playable |
 | Star Wars Cantina | ❔ Untested on this fork | — | Legacy playable |
@@ -97,7 +98,6 @@ guarantee. Source:
 | DeBlob Revolution | ⚠️ Legacy partial | — | Can't progress past first set of stages — crashes on completion |
 | Earthworm Jim | ⚠️ Legacy partial | — | Crashes intermittently |
 | Ragdoll Run | ⚠️ Legacy partial | — | Buggy |
-| Star Wars: Battle of the Hoth | ❌ Legacy broken | — | Menu cannot select anything |
 | BBB: App-ocalypse | ❌ Legacy broken | — | Error screen on load |
 | Crimson Dragon: Side Story | ❌ Legacy broken | — | Error screen on load |
 

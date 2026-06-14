@@ -2,7 +2,202 @@
 
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
+### 14/06/2026
+- Compat: Final Fantasy achievements now work — the game tracks unlocks and
+  the achievement toast fires off its new hardcoded catalogue. The game was
+  already Playable on this fork (promoted 21/05).
+- Feat: hardcoded achievement catalogue added for Final Fantasy — all 18
+  achievements (200 GamerScore total) with names, descriptions, GamerScore and
+  icons, committed under
+  `Src/Database/Achievements/c6eaa012-9ee1-4125-b85d-dc2cbf868d8c/` as an
+  `achievements.json` manifest + one PNG per achievement, mirrored into the
+  Android assets tree. Achievements are awarded in-game via the standard WPR
+  GamerServices pipeline (the game's `keyName[]` table →
+  `BeginAwardAchievement`), so they match the game's internal achievement keys
+  exactly and unlocks are tracked.
+- Compat: Sonic The Hedgehog 4: Episode I achievements now work — the game
+  tracks unlocks and the achievement toast fires off its new hardcoded
+  catalogue. The game was already Playable on this fork (confirmed 22/05).
+- Feat: hardcoded achievement catalogue added for Sonic The Hedgehog 4:
+  Episode I — all 16 achievements (200 GamerScore total) with names,
+  descriptions, GamerScore and icons, committed under
+  `Src/Database/Achievements/d46de6ea-3774-e011-81d2-78e7d1fa76f8/` as an
+  `achievements.json` manifest + one PNG per achievement, mirrored into the
+  Android assets tree. Keys recovered from the game DLL (`Sonic4 ep I.dll`)
+  are the literals `A1`–`A16`, mapping 1:1 to the in-game `AppMain.achievements`
+  table, so they match the game's internal achievement keys exactly and
+  unlocks are tracked. Per-achievement icons sliced from the TrueAchievements
+  sprite sheet.
+- Compat: Star Wars: The Battle for Hoth held at Partial — now playable
+  end-to-end after the two fixes below (boots, front-end menus, loads and
+  plays levels; previously booted but hung on a black screen at level start).
+  Held at Partial because it renders sideways/rotated 90° on desktop (a
+  panel-rotation emulation was attempted and reverted) and some corner HUD
+  icons may not appear.
+- Fix: Star Wars: The Battle for Hoth hung on a black screen at level start
+  and waited forever. Root cause: the game plays an intro video via
+  `MediaPlayerLauncher` and only continues — loading the level — when the app
+  is reactivated after the video. WPR's `MediaPlayerLauncher.Show()` was an
+  empty stub, so the completion never fired; the game had already torn down
+  its front-end and sat on a black screen. Fix: `Show()` now skips the video
+  and signals completion, and `ApplicationLaunch` bridges that to a deferred
+  app-reactivation on the game thread (`WprGameThread`). Shim-only — no
+  reinstall
+- Fix: the real blocker behind the level-start hang — `OnGameActivated` never
+  received the reactivation. Root cause: the `PhoneApplicationService.Activated`
+  event's subscribe accessor dropped handlers that attached after the app was
+  already activated, which is the normal case (games subscribe in
+  `Initialize`), so the game's handler was never retained. Fix: the accessor
+  now always retains the subscriber; also benefits any game relying on
+  `Activated` firing more than once (resume/relaunch). Shim-only — no
+  reinstall
+- Compat: Star Wars: The Battle for Hoth held at Partial — the game runs and
+  achievements now work (the game tracks unlocks and the achievement toast
+  fires off its new hardcoded catalogue), but the in-game UI is a bit off, so
+  it is not fully playable end-to-end on this fork.
+- Feat: hardcoded achievement catalogue added for Star Wars: The Battle for
+  Hoth — all 18 achievements (200 GamerScore total) with names, descriptions,
+  GamerScore and icons, committed under
+  `Src/Database/Achievements/83a571ff-92d0-df11-9eae-00237de2db9e/` as an
+  `achievements.json` manifest + one PNG per achievement, mirrored into the
+  Android assets tree.
+
+### 13/06/2026
+- Compat: Fable Coin Golf demoted from Playable → Partial. Menus operate
+  fine, but starting a level shows a black screen, so it is not playable
+  end-to-end on this fork. Was previously Playable (promoted 23/05).
+- Compat: Bejeweled Live + achievements now work — the game tracks unlocks
+  and the achievement toast fires off its new hardcoded catalogue, and they
+  display correctly in the WPR UI. The game was already Playable on this fork.
+- Feat: hardcoded achievement catalogue added for Bejeweled Live + — all 20
+  achievements (10 GamerScore each, 200 GamerScore total) with names,
+  descriptions, GamerScore and icons, committed under
+  `Src/Database/Achievements/f0e9779c-54d6-4d3d-96fd-a85b92874160/` as an
+  `achievements.json` manifest + one PNG per achievement, mirrored into the
+  Android assets tree. Keys recovered from the game assembly; per-achievement
+  icons sourced from TrueAchievements.
+- Compat: Z0MB1ES (on teh ph0ne) achievements now work — the game tracks
+  unlocks and the achievement toast fires off its new hardcoded catalogue. The
+  game was already Playable on this fork (confirmed 22/05).
+- Feat: hardcoded achievement catalogue added for Z0MB1ES (on teh ph0ne) — all
+  20 achievements (10 GamerScore each, 200 GamerScore total) with names,
+  descriptions, GamerScore and icons, committed under
+  `Src/Database/Achievements/eb52de06-ad4f-4433-b652-987255481eb0/` as an
+  `achievements.json` manifest + one PNG per achievement, mirrored into the
+  Android assets tree. Achievements are themed on the game's mini-games (I MAED
+  A GAM3, Time Viking, Endless Z0mb1es, etc.).
+- Compat: Castlevania Puzzle (Encore of the Night) achievements now work — the
+  game tracks unlocks and the achievement toast fires off its new hardcoded
+  catalogue. The game was already Playable on this fork (promoted 22/05).
+- Feat: hardcoded achievement catalogue added for Castlevania Puzzle — all 16
+  achievements (200 GamerScore) with names, descriptions, GamerScore and
+  icons, committed under
+  `Src/Database/Achievements/accb1d9f-4120-e011-854c-00237de2db9e/` as an
+  `achievements.json` manifest + one PNG per achievement, mirrored into the
+  Android assets tree. Keys recovered by decompiling `CastlevaniaPuzzle_WP7.dll`
+  — the literal strings in `Achievements.LIVE_ACHIEVEMENT_NAMES`, awarded via
+  `ProgressionData.earnAchievement` → `AwardAchievement` →
+  `BeginAwardAchievement(key)` — and equal the TrueAchievements display names
+  verbatim, so they match the game's internal achievement keys exactly and
+  unlocks are tracked. Per-achievement icons sliced from the TA sprite sheet.
+  Awards fire from in-game triggers during play and are not retroactive.
+- Compat: Star Wars: The Battle for Hoth promoted from Legacy Broken →
+  Partial (first-hand verification on this fork); the game no longer crashes
+  on launch and now boots. Gameplay not yet fully verified, so held at
+  Partial.
+- Fix: Star Wars: The Battle for Hoth crashed and quit immediately on launch,
+  two ticks into boot, with a `MissingFieldException` for
+  `WPR.XnaCompability.GraphicsDeviceManager2.DefaultBackBufferWidth`/
+  `DefaultBackBufferHeight`. Root cause: the first line of the game's
+  `CGame.InitializeMain()` reads the XNA static fields
+  `GraphicsDeviceManager.DefaultBackBufferWidth`/`Height`; the patcher
+  redirects the type to our `GraphicsDeviceManager2` shim, emitting
+  `ldsfld GraphicsDeviceManager2::DefaultBackBufferWidth`. `ldsfld` resolves
+  the field token against the exact declared type and does not walk to the
+  FNA base class, and the shim didn't declare those fields, so it threw.
+  Fix: add the two shadowed static fields
+  (`public new static readonly int DefaultBackBufferWidth`/`Height`,
+  values 800/480 matching the FNA base) to
+  `Src/Core/WPR.XnaCompabilityPatch/GraphicsDeviceManager2.cs`. Shim-only —
+  no reinstall
+- Compat: MonstaFish promoted from Legacy → Playable (first-hand verification
+  on this fork); the game runs end-to-end and achievements work — the game
+  tracks unlocks and the achievement toast fires off its hardcoded catalogue.
+- Compat: WP7 hardware Back-button navigation confirmed working on desktop —
+  in-game screens that only exit via Back now navigate a single step per Esc
+  press. Benefits every WP7 game; verified on The Sims Medieval (the in-game
+  Achievements screen and pause menu now navigate correctly, Esc = Back;
+  achievements were already working off the hardcoded catalogue).
+- Fix: on desktop the WP7 hardware Back button could not be pressed at all, so
+  any in-game screen that only exits via Back (e.g. The Sims Medieval's
+  Achievements screen) was a dead end. Root cause: the WP7 Back button mapped
+  only to SDL `SDLK_AC_BACK`, which no desktop keyboard can emit. Fix: map the
+  desktop Escape key to the WP7 Back button in
+  `Src/ThirdParty/fna/src/FNAPlatform/SDL2_FNAPlatform.cs`. Shim-only — no
+  reinstall
+- Fix: holding Escape for a normal ~100ms press registered as many Back
+  presses across frames, cascading through menus into the pause menu and
+  leaving it unusable. Root cause: the WP7 Back button was level-triggered.
+  Fix: make Back edge-triggered in
+  `Src/ThirdParty/fna/src/FNAPlatform/SDL2_FNAPlatform.cs` — Back is now
+  cleared each frame at the top of `PollEvents` and asserted for exactly one
+  frame per fresh keydown (set only on `evt.key.repeat == 0`), so one key
+  press equals one Back. Shim-only — no reinstall
+- Compat: Cro-Mag Rally (Pangea Software) promoted from Legacy → Playable
+  (first-hand verification on this fork); the game runs end-to-end and
+  achievements now work — the game tracks unlocks and the achievement toast
+  fires off its new hardcoded catalogue.
+- Feat: hardcoded achievement catalogue added for Cro-Mag Rally — all 14
+  achievements (200 GamerScore) with names, descriptions, GamerScore and
+  icons, committed under
+  `Src/Database/Achievements/3e237715-f0a9-e011-a53c-78e7d1fa76f8/` as an
+  `achievements.json` manifest + one PNG per achievement, mirrored into the
+  Android assets tree. Keys recovered directly from the game assembly
+  (`PangeaCoreLib.LIVESupport`); names/descriptions/scores from
+  TrueAchievements; per-achievement icons sliced from the TA sprite sheet.
+  Keys match the game's internal achievement keys exactly so unlocks are
+  tracked.
+- Fix: newly-added achievement catalogues (no accompanying `.cs` edit) never
+  reached the build output, so the catalogue rows were missing at runtime.
+  Root cause: the Desktop "Copy pre-made database" build target runs
+  `AfterTargets="Build"`, but Rider/VS fast up-to-date check skipped invoking
+  MSBuild when only content files changed, so the target never ran. Fix: set
+  `DisableFastUpToDateCheck` in `WPR.UI.Desktop.csproj`, and harden
+  `Program.Main` to resolve the bundled `Database\` via
+  `AppContext.BaseDirectory` instead of the current working directory.
+  Build/run-target change — rebuild and restart WPR; no reinstall (catalogues
+  are picked up at next launch via the startup reconcile)
+- Compat: Asteroids Deluxe achievements now work — the game tracks unlocks,
+  achievements display in-game and on the WPR achievements page, and the
+  achievement toast fires (verified unlocking "Credit Where Credit Is Due").
+  Already Playable on this fork (verified 23/05).
+- Feat: hardcoded achievement catalogue added for Asteroids Deluxe — all 10
+  achievements (200 GamerScore) with names, descriptions, GamerScore and
+  icons, committed under
+  `Src/Database/Achievements/85f9fa94-da3d-e011-854c-00237de2db9e/` as an
+  `achievements.json` manifest + one PNG per achievement, mirrored into the
+  Android assets tree. Krome "Game Room" engine title.
+- Fix: Asteroids Deluxe threw `MissingMethodException` on the credits screen
+  — the Game Room engine reads settings via the generic
+  `IsolatedStorageSettings.TryGetValue<T>` overload, which our shim didn't
+  provide. Fix: added the generic `TryGetValue<T>` overload to the
+  `IsolatedStorageSettings` shim. Shim-only — no reinstall
+- Fix: Asteroids Deluxe achievement-icon load and the unlock toast raced on
+  the same icon PNG, throwing an `IOException`. Root cause:
+  `Achievement.GetPicture()` opened the PNG without sharing, so the toast and
+  the in-game icon load contended for the file handle. Fix: `GetPicture()`
+  now opens icon PNGs read-only with shared access. Shim-only — no reinstall
+
 ### 07/06/2026
+- Compat: The Sims Medieval achievements now work — the game tracks unlocks
+  and the achievement toast fires off its new hardcoded catalogue (20
+  achievements / 200 GamerScore). Its entry was migrated out of the old
+  `Database/TrueAchievements/AchievementsNameToKey.json` name→key map into a
+  committed per-game catalogue under
+  `Src/Database/Achievements/a703c941-2b1c-49c5-ae00-abb8a0745b1e/` as an
+  `achievements.json` manifest + one PNG per achievement, mirrored into the
+  Android assets tree. The game was already Playable (first-hand verified on
+  this fork, 22/05).
 - Compat: Civilization Revolution promoted from Legacy → Playable (first-hand
   verification on this fork); achievements work — the game tracks unlocks and
   the achievement toast fires off its hardcoded catalogue
