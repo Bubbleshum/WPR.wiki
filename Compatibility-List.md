@@ -44,12 +44,16 @@ Verified against the .NET 8 + Avalonia 11.3.9 fork.
 | Bug Village | ✅ Playable | ✅ | Working |
 | Castlevania Puzzle | ✅ Playable | ✅ | Playable; now ships a 16-achievement / 200G hardcoded catalogue (keys from `Achievements.LIVE_ACHIEVEMENT_NAMES`) so achievements track and the toast fires |
 | Civilization Revolution | ✅ Playable | ✅ | Promoted from Legacy → Playable after first-hand verification on this fork |
+| Crimson Dragon: Side Story | ✅ Playable | — | Promoted from Legacy Broken → Playable after fixing the black-screen-on-launch — `GamerServicesComponent` type refs were rebound from the non-existent `Microsoft.Xna.Framework.GamerServicesExtensions` to the WPR shim assembly |
 | Cro-Mag Rally | ✅ Playable | ✅ | Promoted from Legacy → Playable after first-hand verification on this fork; ships a 14-achievement / 200G hardcoded catalogue (keys from `PangeaCoreLib.LIVESupport`) |
+| Dream Track Nation | ✅ Playable | ✅ | Promoted from Legacy → Playable after first-hand verification on this fork; ships a 12-achievement / 200G hardcoded catalogue so achievements track and the toast fires |
 | Final Fantasy | ✅ Playable | ✅ | Working; ships an 18-achievement / 200G hardcoded catalogue so achievements track and the toast fires |
 | Fruit Ninja | ✅ Playable | ✅ | No longer blocked on `GamerProfile.GetGamerPicture` |
-| Guitar Hero 5 Mobile | ✅ Playable | — | Promoted from Legacy → Playable after first-hand verification on this fork |
+| Ghostscape | ✅ Playable | ✅ | Playable point-and-click escape game (Psionic); ships a 16-achievement / 200G hardcoded catalogue keyed to the game's literal `AwardAchievement` keys so achievements track and the toast fires |
+| Guitar Hero 5 Mobile | ✅ Playable | ✅ | Promoted from Legacy → Playable after first-hand verification on this fork; now ships a 20-achievement / 200G hardcoded catalogue so achievements track and the toast fires |
 | Hydro Thunder GO | ✅ Playable | — | Runs end-to-end. Steering uses the keyboard accelerometer — see [Controls](Controls). Slow first load is expected. |
 | I Dig It | ✅ Playable | — | Promoted from Broken → Playable after routing sibling DLLs (Chipmunk) into the Default ALC + filling out the `LeaderboardReader` property surface |
+| ilomilo | ✅ Playable | ✅ | Promoted from Legacy → Playable after first-hand verification on this fork; ships a 15-achievement / 200G hardcoded catalogue (positional keys `Achievement1`–`Achievement15`) so achievements track and the toast fires |
 | Kinectimals | ✅ Playable | ✅ | Promoted from Legacy → Playable after hardening the `AchievementCollection` string indexer to return an unearned placeholder instead of `null`, fixing the splash-screen hang |
 | Max and the Magic Marker | ✅ Playable | ✅ | Promoted from Legacy → Playable after `Texture` finalizer guard, widening `TouchPanel.LastActiveTouchId` to `long`, and disabling `SDL_HINT_TOUCH_MOUSE_EVENTS` |
 | Mirror's Edge | ✅ Playable | — | Promoted from Broken → Playable after stubbing `GamerServicesDispatcher.WindowHandle` to a no-op auto-property — `NotImplementedException` was escaping the game's `Initialize` try/catch |
@@ -88,9 +92,7 @@ guarantee. Source:
 
 | Game | Legacy status | Achievements | Notes |
 | ------------------------------- | ------------------------- | --- | ----------------------------------------------------------------- |
-| Dream Track Nation | ❔ Untested on this fork | — | Legacy playable |
 | I Love Katamari | ❔ Untested on this fork | — | Legacy playable |
-| ilomilo | ❔ Untested on this fork | — | Legacy playable |
 | More Brain Exercise | ❔ Untested on this fork | — | Legacy playable |
 | Skulls of the Shogun | ❔ Untested on this fork | — | Legacy playable |
 | Star Wars Cantina | ❔ Untested on this fork | — | Legacy playable |
@@ -99,7 +101,6 @@ guarantee. Source:
 | Earthworm Jim | ⚠️ Legacy partial | — | Crashes intermittently |
 | Ragdoll Run | ⚠️ Legacy partial | — | Buggy |
 | BBB: App-ocalypse | ❌ Legacy broken | — | Error screen on load |
-| Crimson Dragon: Side Story | ❌ Legacy broken | — | Error screen on load |
 
 ---
 
