@@ -14,10 +14,10 @@ fixes / regressions per game.
 
 | Status | Meaning |
 |---|---|
-| ✅ Playable | Boots and runs end-to-end. Minor cosmetic issues OK. |
+| ✅ Playable | Boots and runs into playable levels. Due to the size of the game catalogue, bugs may be present but not reported. |
 | ⚠️ Partial | Boots; crashes / glitches / missing features in places. |
 | ❌ Broken | Doesn't boot, crashes early, or is missing critical shims. |
-| ❔ Untested | Reported playable on legacy WPR; not re-verified on this fork. |
+| ❔ Untested | not verified on this fork. |
 
 `[SL]` after the title means the game is a Silverlight package rather than
 XNA.
