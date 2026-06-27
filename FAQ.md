@@ -135,7 +135,7 @@ Experimental. The in-tree `WPR.SilverlightCompability` is a from-scratch
 reimplementation of Silverlight 4 / Windows Phone XAML on top of Avalonia.
 A small set of controls and the Panorama / Pivot parallax state machine
 have been written. Boots a handful of XAPs; the rest hit unimplemented
-controls. See the [Compatibility List](Compatibility-List).
+controls. See the [Compatibility List](https://bubbleshum.github.io/WPR/).
 
 ---
 
@@ -207,6 +207,6 @@ on your jurisdiction. WPR doesn't help with either side of that question.
 
 - [Architecture](Architecture)
 - [Building WPR](Building-WPR)
-- [Compatibility List](Compatibility-List)
+- [Compatibility List](https://bubbleshum.github.io/WPR/)
 - [Update History](Update-History)
 - [Troubleshooting](Troubleshooting)

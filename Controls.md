@@ -157,6 +157,6 @@ sign is wrong, swap W/S or A/D in the bindings.
 
 ## Related pages
 
-- [Compatibility List](Compatibility-List) — per-game input notes.
+- [Compatibility List](https://bubbleshum.github.io/WPR/) — per-game input notes.
 - [Update History](Update-History) — full changelog of input fixes.
 - [Troubleshooting](Troubleshooting) — failure modes and the per-game log.

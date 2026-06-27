@@ -2,6 +2,37 @@
 
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
+### 27/06/2026
+- Docs: rebuilt the [Compatibility List](https://bubbleshum.github.io/WPR/) as a comprehensive
+  master list. Instead of only the ~50 titles we had hand-tested, it now seeds
+  **every** Xbox LIVE–enabled Windows Phone game (283 titles) as the baseline
+  and rates each on this fork — most are ❔ Untested, which is the to-do list
+  rather than a verdict. Added count badges, a "Status at a glance" breakdown
+  (35 Playable / 5 Partial / 5 Broken / 238 Untested; 32 with achievement
+  catalogues), a focused "Tested on this fork" view, and the full 283-row table
+  in a collapsible section.
+- Docs: the universe of titles is taken from Wikipedia's
+  [List of Xbox Live games on Windows Phone](https://en.wikipedia.org/wiki/List_of_Xbox_Live_games_on_Windows_Phone)
+  (every WP game that shipped with Xbox LIVE achievements / Gamerscore). The
+  list was cross-checked against TrueAchievements, Exophase and
+  XboxAchievements.com — no WP achievement title confirmed by two or more of
+  those databases is missing from it, so the Wikipedia list is treated as a
+  complete enumeration. Five achievement titles WPR supports or has encountered
+  that the Wikipedia list omits (Penguins Can't Fly, Acedia: Indie Horror,
+  Asphalt Pogonya, Ragdoll Run, BBB: App-ocalypse) are carried as additional
+  entries marked **†**.
+- Docs: folded the old "Legacy reports" table into the master list (legacy
+  playable/partial/broken titles now carry an ❔ Untested status with a legacy
+  note), and refreshed the Home page "compatibility at a glance" summary to
+  match.
+- Docs: added an interactive web edition of the compatibility list (searchable,
+  sortable, filterable) at <https://bubbleshum.github.io/WPR/>, served via
+  GitHub Pages from the `gh-pages` branch, and linked from the wiki.
+- Docs: the interactive list now shows **box art** for 272 of the 283 titles
+  (covers sourced from TrueAchievements) with a toggleable **cover-grid** view;
+  the 11 without art (the 5 † extras plus a few apps TA doesn't track) fall back
+  to a placeholder tile.
+
 ### 16/06/2026
 - Compat: Crimson Dragon: Side Story promoted from Legacy Broken → Playable
   (first-hand verification on this fork); the game no longer black-screens on

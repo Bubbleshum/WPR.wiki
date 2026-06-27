@@ -21,7 +21,7 @@ This wiki is the .NET 8 + Avalonia 11.3.9 fork:
 > **Alpha software.** `main` is not guaranteed to build cleanly at any given
 > checkpoint; active development happens on per-feature branches. Expect
 > games to crash, render incorrectly, or refuse to boot. See the
-> [Compatibility List](Compatibility-List) for the current status of each
+> [Compatibility List](https://bubbleshum.github.io/WPR/) for the current status of each
 > title.
 
 ---
@@ -71,7 +71,7 @@ No system Vulkan / DirectX setup is required.
 | [Windows Setup](Windows-Setup) | Run WPR on Windows; import a game |
 | [Android Setup](Android-Setup) | Android build path (experimental) |
 | [Controls](Controls) | Touch, mouse-as-touch, keyboard accelerometer |
-| [Compatibility List](Compatibility-List) | Per-game status |
+| [Compatibility List](https://bubbleshum.github.io/WPR/) | Per-game status |
 | [Update History](Update-History) | Running changelog of fixes / features / compat changes |
 | [Troubleshooting](Troubleshooting) | Common failure modes; where to find per-game logs |
 | [FAQ](FAQ) | Project scope, legal, "is this an emulator?" |
@@ -81,17 +81,24 @@ No system Vulkan / DirectX setup is required.
 
 ## Game compatibility at a glance
 
-The short version (full table on the [Compatibility List](Compatibility-List)):
+WPR tracks **every** Xbox LIVE–enabled Windows Phone title — **283 games** — and
+rates each on this fork. So far **45 are tested**; the rest are the to-do
+baseline:
 
-- **Playable on this fork:** 3D Brick Breaker, Asphalt 5, Assassin's Creed:
-  Altaïr's Chronicles, Bejeweled Live +, Brain Challenge, Bug Village,
-  Final Fantasy, Fruit Ninja, Hydro Thunder GO, Plants vs Zombies, Sonic 4
-  Episode 1, Tentacles, Uno, Zuma's Revenge.
-- **Partial:** Castlevania Puzzle.
-- **Broken:** Minesweeper `[SL]`, Penguins Can't Fly, Acedia: Indie Horror,
-  Asphalt Pogonya, Dig It, Mirror's Edge.
-- **Untested on this fork** (worked on legacy WPR): see the legacy table on
-  the compatibility page.
+- **35 ✅ Playable** — e.g. Angry Birds, Asphalt 5, Assassin's Creed: Altaïr's
+  Chronicles, Castlevania Puzzle, Final Fantasy, Fruit Ninja, Kinectimals,
+  Mirror's Edge, Plants vs Zombies, RISK, Sonic 4 Episode I, Tentacles,
+  The Sims Medieval.
+- **5 ⚠️ Partial** — Fable: Coin Golf, Need For Speed Undercover, Star Wars:
+  Battle for Hoth, Storm in a Teacup, The Sims 3.
+- **5 ❌ Broken** — Minesweeper `[SL]`, Final Fantasy III, Penguins Can't Fly,
+  Acedia: Indie Horror, Asphalt Pogonya.
+- **238 ❔ Untested** — seeded from the canonical game list, not yet verified
+  on this fork.
+
+The full per-title table is on the
+[Compatibility List](https://bubbleshum.github.io/WPR/) — an interactive web
+edition that's searchable / sortable / filterable.
 
 ---
 

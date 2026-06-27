@@ -167,6 +167,6 @@ leaves the folder without registering it. Easiest fix is to delete
 
 - [Building WPR](Building-WPR) — compile from source.
 - [Controls](Controls) — input, keyboard accelerometer.
-- [Compatibility List](Compatibility-List) — per-game status.
+- [Compatibility List](https://bubbleshum.github.io/WPR/) — per-game status.
 - [Troubleshooting](Troubleshooting) — common failure modes and the per-game log.
 - [Architecture](Architecture) — what happens between Add and Run.

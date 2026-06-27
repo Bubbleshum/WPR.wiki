@@ -174,7 +174,7 @@ For honesty: the following are normal in alpha and not bugs per se:
 - Some audio is missing in titles using XACT.
 - Android target shows a white screen.
 
-The [Compatibility List](Compatibility-List) tells you what to expect for
+The [Compatibility List](https://bubbleshum.github.io/WPR/) tells you what to expect for
 the specific title you're testing.
 
 ---
@@ -182,7 +182,7 @@ the specific title you're testing.
 ## Related pages
 
 - [Architecture](Architecture) — pipeline, patcher table, reinstall rule.
-- [Compatibility List](Compatibility-List) — known status per game.
+- [Compatibility List](https://bubbleshum.github.io/WPR/) — known status per game.
 - [Update History](Update-History) — what changed and when.
 - [Building WPR](Building-WPR) — Debug vs Release; the per-game log only
   exists in Debug builds.
