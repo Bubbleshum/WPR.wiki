@@ -3,6 +3,37 @@
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
 ### 11/07/2026
+- Compat: Battleship (Electronic Arts) promoted from Untested → Playable,
+  now with an achievement catalogue; the game boots and runs end-to-end.
+- Fix: Battleship black-screened then crashed on startup — the game creates
+  a push-notification channel during startup, but the missing
+  `Microsoft.Phone.Notification.HttpNotificationChannel` type threw a
+  `TypeLoadException`, so the game's canvas stayed null and it crashed. Fix:
+  added a no-op `HttpNotificationChannel` shim. Shim-only — no reinstall
+- Fix: Battleship crashed on its online REST thread with a
+  `MissingMethodException` — the game called the synchronous
+  `Gamer.GetPartnerToken(string)`, which was absent from the GamerServices
+  shim. Fix: added the synchronous `Gamer.GetPartnerToken(string)` overload.
+  Shim-only — no reinstall
+- Fix: on-screen text was blank in Battleship (and every localized WP7 game)
+  — the WPR assembly resolver only probed the install root, so localized
+  satellite resource assemblies (`<game>.resources.dll`) in their per-culture
+  subfolders (`en/`, `en-US/`, …) never loaded and the string table stayed
+  empty. Fix: the resolver now loads satellite resource assemblies from their
+  per-culture subfolders. A library-wide improvement. Shim-only — no reinstall
+- Fix: Battleship launched fullscreen — it stamped
+  `PresentationParameters.IsFullScreen=true` directly, bypassing the
+  graphics-manager guard. Fix: force windowed at the FNA window choke point,
+  which covers every fullscreen path without affecting backbuffer sizing, so
+  games now always launch windowed on desktop. A library-wide change.
+  Shim-only — no reinstall
+- Fix: repeated `LeaderboardReader.LeaderboardIdentity`
+  `MissingMethodException` (WPR-wide) — the shim property was mis-named and
+  the identity was discarded. Fix: the property now round-trips.
+  Shim-only — no reinstall
+- Feat: hardcoded achievement catalogue added for Battleship — all 20
+  achievements (200 GamerScore total) with icons, wired to the game's real
+  unlock keys.
 - Compat: Babel Rising 3D promoted from Untested → Playable (first-hand
   verification on this fork); the game now boots and runs end-to-end and
   achievements work — the game tracks unlocks and the achievement toast
