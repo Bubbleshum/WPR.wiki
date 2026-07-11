@@ -3,6 +3,11 @@
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
 ### 11/07/2026
+- Feat: hardcoded achievement catalogue added for Zuma's Revenge! (PopCap) —
+  all 14 achievements (200 GamerScore total) keyed to the game's
+  `EAchievementType` enum names, with icons sliced from the TrueAchievements
+  sprite. Retroactive-friendly: the game's `SyncAchievementsXLive`
+  bi-directionally syncs the player's saved unlocks with the WPR DB.
 - Compat: Assassin's Creed Pirates (Ubisoft Paris, Silverlight) brought up to
   a clean managed launch — it now boots to MainPage and binds the
   `DrawingSurface` content provider — but remains Broken/not playable. The
