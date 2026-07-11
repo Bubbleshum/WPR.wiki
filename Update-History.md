@@ -2,6 +2,34 @@
 
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
+### 11/07/2026
+- Compat: Babel Rising 3D promoted from Untested → Playable (first-hand
+  verification on this fork); the game now boots and runs end-to-end and
+  achievements work — the game tracks unlocks and the achievement toast
+  fires off its new hardcoded catalogue.
+- Fix: Babel Rising 3D crashed on launch / ran a dead engine — the Shiva
+  engine (cross-compiled to C# via llvm2cs) never initialised. Root cause:
+  WPR's `Type2.GetType` shim (which the patcher substitutes for
+  `Type.GetType(string, bool)`) only resolved assembly-qualified type names,
+  so the game's lookup of the unqualified
+  `com.indigen.llvm2cs.generated.Program` returned null. Program init was
+  skipped, no native `hermes_*` functions registered, and every frame
+  silently errored — surfacing as an `invalid declared function:
+  hermes_enginePause` crash when the window lost focus. Fix: resolve
+  unqualified type names against the calling assembly, restoring the original
+  `Type.GetType` semantics. This fixes the whole class of Shiva/llvm2cs-based
+  games, not just Babel. Shim-only (`Type2.cs` implementation — the
+  `Type.GetType`→`Type2` patcher entry already existed, so nothing changed in
+  the patcher table): rebuild only, no reinstall.
+- Fix: hardened the FNA game loop so a WP7 title's activation handler that
+  throws can no longer crash the game on a window focus change — each
+  `Activated`/`Deactivated` subscriber now runs under its own guard. A
+  library-wide robustness improvement. Shim-only — no reinstall
+- Feat: hardcoded achievement catalogue added for Babel Rising 3D — all 12
+  achievements (200 GamerScore total) with names, descriptions, GamerScore
+  and icons. Wired to the game's real unlock keys via `MandoSocial`, so they
+  match the game's internal achievement keys exactly and unlocks are tracked.
+
 ### 27/06/2026
 - Docs: rebuilt the [Compatibility List](https://bubbleshum.github.io/WPR/) as a comprehensive
   master list. Instead of only the ~50 titles we had hand-tested, it now seeds
