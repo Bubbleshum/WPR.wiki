@@ -2,6 +2,14 @@
 
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
+### 12/07/2026
+- Compat: Battlewagon (Ironsun Studios) promoted from Untested → Playable —
+  fixed and confirmed working end-to-end this session.
+- Feat: hardcoded achievement catalogue added for Battlewagon (Ironsun
+  Studios) — all 18 achievements (200 GamerScore total) now available in WPR.
+- Feat: hardcoded achievement catalogue added for Hydro Thunder GO (Pixelbite
+  Games) — all 14 achievements (200 GamerScore total) now available in WPR.
+
 ### 11/07/2026
 - Feat: hardcoded achievement catalogue added for Zuma's Revenge! (PopCap) —
   all 14 achievements (200 GamerScore total) keyed to the game's
