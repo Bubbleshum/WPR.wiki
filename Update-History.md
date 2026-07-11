@@ -3,6 +3,32 @@
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
 ### 11/07/2026
+- Compat: Assassin's Creed Pirates (Ubisoft Paris, Silverlight) brought up to
+  a clean managed launch — it now boots to MainPage and binds the
+  `DrawingSurface` content provider — but remains Broken/not playable. The
+  game engine is Ubisoft's Spark2: native ARM (ARMNT) C++ modules (Geea
+  renderer, Lua scripting, D3D11) with no x86 or managed build, and the
+  Lua + assets ship as AES-encrypted `.spd` containers. It can't execute on
+  desktop x64, ARM emulation isn't viable, and a managed reimplementation is
+  gated on reverse-engineering encrypted content from non-runnable binaries.
+  Full analysis in `Docs/Spark2_Managed_Reimplementation_Feasibility.md`.
+- Fix: AC Pirates never reached MainPage on the managed launch path — a chain
+  of missing Silverlight/WP8 types threw at startup. Fix: shimmed
+  `System.Windows.Navigation.UriMapperBase` / `UriMapper` / `UriMapping`,
+  `System.Windows.FlowDirection`, `System.Windows.Markup.XmlLanguage`,
+  `FrameworkElement.Language` / `FrameworkElement.FlowDirection`,
+  `System.Net.HttpUtility`, and `Microsoft.Phone.Info.DeviceStatus`; and added
+  static `RootFrame` discovery in `SilverlightAppHost`. Shim-only — no
+  reinstall
+- Fix: WinRT winmd-hybrid titles bound types incorrectly — the winmd stubber
+  didn't reproduce the .NET WinRT projection. Fix: `WinmdStubber` /
+  `WindowsTypeSynthesizer` now project collection interfaces (`IMap` →
+  `IDictionary`, `IVector` → `IList`, etc.) and value-type structs
+  (`Windows.Foundation.Size` / `Point` / `Rect`) correctly. A library-wide
+  improvement benefiting all winmd-hybrid titles. Shim-only — no reinstall
+- Feat: `BrandedSplashRenderer` — games whose native engine WPR can't host now
+  show a branded splash (the app's own key art on a themed background) instead
+  of a D3D test pattern. A library-wide affordance.
 - Compat: Battleship (Electronic Arts) promoted from Untested → Playable,
   now with an achievement catalogue; the game boots and runs end-to-end.
 - Fix: Battleship black-screened then crashed on startup — the game creates
