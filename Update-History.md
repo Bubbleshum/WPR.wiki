@@ -2,6 +2,26 @@
 
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
+### 14/07/2026
+- Compat: Beards & Beaks (Microsoft Studios) promoted from Untested →
+  Playable — boots and runs end-to-end after the fixes below.
+- Fix: Beards & Beaks splash-screened then crashed with
+  `TypeLoadException: Could not load type 'System.Windows.Deployment'`
+  (and `IsolatedStorageSettings`). Root cause: `ApplicationPatcher.PatchDll`
+  silently failed to write the main `Beards and Beaks.dll` at install —
+  Mono.Cecil's `Write` threw `AssemblyResolutionException` resolving an
+  enum-typed field constant from `Microsoft.Xna.Framework.Graphics`, so the
+  assembly stayed unpatched and its `[System.Windows]` typerefs were
+  unresolved at runtime. Fix: gave the patcher a `DefaultAssemblyResolver`
+  with search paths for the install dir + WPR bin (FNA/shims).
+  Install-time change — affected games need reinstalling
+- Fix: Beards & Beaks then threw a `MissingMethodException` on
+  `DependencyObject.get_Dispatcher()` in `PerformActionOnUIThread`, which
+  calls `((DependencyObject)Deployment.Current).Dispatcher.BeginInvoke(...)`.
+  Fix: added a `Dispatcher` property to the `DependencyObject` shim and made
+  the `Deployment` shim derive from `DependencyObject`. Shim-only — no
+  reinstall
+
 ### 12/07/2026
 - Compat: Battlewagon (Ironsun Studios) promoted from Untested → Playable —
   fixed and confirmed working end-to-end this session.
