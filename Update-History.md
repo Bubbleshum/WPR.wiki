@@ -2,6 +2,14 @@
 
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
+### 19/07/2026
+- Compat: James Patterson's Women's Murder Club (Vivid Games) promoted from
+  Untested → Playable — boots and runs end-to-end.
+- Feat: hardcoded achievement catalogue added for James Patterson's Women's
+  Murder Club (Vivid Games) — all 13 achievements (200 GamerScore total) now
+  available in WPR. Keys recovered from the `triggerAchievement` call sites in
+  `WMC_wp7.dll`; icons sliced from the TrueAchievements sprite.
+
 ### 14/07/2026
 - Compat: Beards & Beaks (Microsoft Studios) promoted from Untested →
   Playable — boots and runs end-to-end after the fixes below.
