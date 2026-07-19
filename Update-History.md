@@ -3,6 +3,23 @@
 Running changelog of WPR fixes / features / compatibility changes. Most recent entries are at the top.
 
 ### 19/07/2026
+- Compat: Bejeweled Live (PopCap) — the plain title, distinct from Bejeweled
+  Live + — promoted from Untested → Playable; the menu is now portrait and
+  in-game achievements list correctly. Boots and runs end-to-end.
+- Fix: Bejeweled Live launched in a landscape window despite being a portrait
+  game. Root cause was WPR-wide: FNA never set `Window.CurrentOrientation` on
+  desktop (it stayed `Default`), so the game's main-menu `LockOrientation()`
+  took its landscape branch. Fix: report the backbuffer-implied orientation
+  from `FNAWindow.EndScreenDeviceChange`. Shim-only — no reinstall
+- Fix: Bejeweled Live's in-game achievements screen came up empty. Root cause
+  was WPR-wide: the shim ran the `BeginGetAchievements` completion callback on
+  a thread-pool thread, so the game's per-row `Texture2D.FromStream` ran off
+  the render thread and silently failed. Fix: marshal that callback onto the
+  game thread via `WprGameThread`. Shim-only — no reinstall
+- Feat: hardcoded achievement catalogue added for Bejeweled Live (PopCap) —
+  all 20 achievements (200 GamerScore total) now available in WPR. Keys
+  recovered from the game's `Achievements.ACHIEVEMENT_KEYS`; icons sliced from
+  the TrueAchievements sprite.
 - Compat: James Patterson's Women's Murder Club (Vivid Games) promoted from
   Untested → Playable — boots and runs end-to-end.
 - Feat: hardcoded achievement catalogue added for James Patterson's Women's
